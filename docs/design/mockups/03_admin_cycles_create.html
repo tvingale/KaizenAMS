@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Appraisal Cycle - AMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+            --pending: #9CA3AF;
+            --pending-light: #F3F4F6;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Top Navigation Bar (Fixed) */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-default);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 12px;
+            border-radius: var(--radius-md);
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-200);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            height: 36px;
+            width: auto;
+        }
+
+        .navbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-default);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-200);
+        }
+
+        .user-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 240px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow-y: auto;
+            padding: 16px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .left-sidebar.collapsed {
+            transform: translateX(-240px);
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-default);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .sidebar-nav-item.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-menu-group {
+            margin-top: 16px;
+        }
+
+        .sidebar-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            color: var(--neutral-600);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu-header:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+        }
+
+        .sidebar-menu-toggle {
+            font-size: 10px;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-menu-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        .sidebar-menu-items {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            max-height: 0;
+        }
+
+        .sidebar-menu-items.expanded {
+            max-height: 500px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .col-8 { flex: 0 0 66.666%; }
+        .col-4 { flex: 0 0 33.333%; }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin: -20px -20px 20px;
+            padding: 16px 20px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: 2px solid var(--brand-primary);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        .alert-danger {
+            background: var(--error-light);
+            border-left: 4px solid var(--error);
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .required {
+            color: var(--error);
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--neutral-300);
+            background: var(--white);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+            border-color: var(--brand-primary);
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--neutral-600);
+            margin-top: 6px;
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--brand-primary);
+            box-shadow: none;
+            border: 1px solid var(--brand-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--neutral-300);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 32px;
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 8px;
+            width: 12px;
+            height: 12px;
+            background: var(--brand-primary);
+            border-radius: 50%;
+            border: 2px solid var(--white);
+            box-shadow: 0 0 0 2px var(--brand-primary);
+        }
+
+        .timeline-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: var(--brand-primary);
+        }
+
+        /* Form Footer */
+        .form-footer {
+            background: var(--neutral-100);
+            padding: 20px;
+            margin: 20px -20px -20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .left-sidebar {
+                transform: translateX(-240px);
+            }
+
+            .left-sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .row {
+                flex-direction: column;
+            }
+
+            .col-8, .col-4 {
+                flex: 0 0 100%;
+            }
+        }
+
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="../dashboard.php" class="navbar-brand">
+            <img src="../assets/images/kaizenflowlogo.png" alt="KaizenFlow" class="navbar-logo">
+            Appraisal Management System
+        </a>
+
+        <div class="navbar-nav">
+            <a href="../notifications/list.php" class="nav-link" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="user-dropdown">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Admin User</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <div class="left-sidebar" id="leftSidebar">
+        <a href="../dashboard.php" class="sidebar-nav-item">
+            <i class="fas fa-gauge"></i> Dashboard
+        </a>
+
+        <!-- Admin Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('admin')">
+                <span>Administration</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-admin">
+                <a href="list.php" class="sidebar-nav-item active">
+                    <i class="fas fa-calendar-alt"></i> Appraisal Cycles
+                </a>
+                <a href="../employees/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+                <a href="../departments/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-sitemap"></i> Departments
+                </a>
+                <a href="../competencies/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-star"></i> Competencies
+                </a>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('reports')">
+                <span>Reports</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-reports">
+                <a href="../reports/organization.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-bar"></i> Organization Report
+                </a>
+                <a href="../reports/rating_distribution.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-pie"></i> Rating Distribution
+                </a>
+                <a href="../reports/pending_tracker.php" class="sidebar-nav-item">
+                    <i class="fas fa-tasks"></i> Pending Tracker
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1>
+                    <i class="fas fa-plus-circle" style="color: var(--brand-primary);"></i>
+                    Create Appraisal Cycle
+                </h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li><a href="../dashboard.php">Dashboard</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="list.php">Appraisal Cycles</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li>Create New Cycle</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <div class="col-8">
+                    <!-- Validation Alert (Hidden) -->
+                    <div class="alert alert-danger d-none" id="validationAlert">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>Please correct the following errors:</strong>
+                            <ul id="validationErrors"></ul>
+                        </div>
+                    </div>
+
+                    <!-- Info Alert -->
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle"></i>
+                        <div>
+                            <strong>About Appraisal Cycles:</strong> An appraisal cycle defines the timeline for performance evaluations.
+                            Each cycle includes separate periods for goal setting and employee evaluation.
+                        </div>
+                    </div>
+
+                    <form id="createCycleForm" method="POST" action="create.php">
+                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+
+                        <!-- Basic Information -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-info-circle"></i> Basic Information
+                            </div>
+
+                            <div class="form-group">
+                                <label for="cycle_name">Cycle Name<span class="required">*</span></label>
+                                <input type="text" id="cycle_name" name="cycle_name"
+                                       placeholder="e.g., Annual Appraisal 2025" maxlength="100" required>
+                                <div class="form-hint">Enter a descriptive name for this appraisal cycle</div>
+                            </div>
+
+                            <div class="row" style="gap: 16px;">
+                                <div style="flex: 1;">
+                                    <div class="form-group">
+                                        <label for="cycle_year">Cycle Year<span class="required">*</span></label>
+                                        <select id="cycle_year" name="cycle_year" required>
+                                            <option value="">Select Year</option>
+                                            <option value="2024">2024</option>
+                                            <option value="2025" selected>2025</option>
+                                            <option value="2026">2026</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="form-group">
+                                        <label for="status">Initial Status<span class="required">*</span></label>
+                                        <select id="status" name="status" required>
+                                            <option value="draft" selected>Draft</option>
+                                            <option value="active">Active</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <textarea id="description" name="description" rows="3"
+                                          placeholder="Optional description" maxlength="500"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Timeline Configuration -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-calendar-alt"></i> Timeline Configuration
+                            </div>
+
+                            <div class="timeline">
+                                <!-- Goal Setting Period -->
+                                <div class="timeline-item">
+                                    <div class="timeline-title">
+                                        <i class="fas fa-bullseye"></i> Goal Setting Period
+                                    </div>
+                                    <div class="row" style="gap: 16px;">
+                                        <div style="flex: 1;">
+                                            <div class="form-group">
+                                                <label for="goal_setting_start_date">Start Date<span class="required">*</span></label>
+                                                <input type="date" id="goal_setting_start_date" name="goal_setting_start_date" required>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 1;">
+                                            <div class="form-group">
+                                                <label for="goal_setting_end_date">End Date<span class="required">*</span></label>
+                                                <input type="date" id="goal_setting_end_date" name="goal_setting_end_date" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Evaluation Period -->
+                                <div class="timeline-item">
+                                    <div class="timeline-title" style="color: var(--success);">
+                                        <i class="fas fa-chart-line"></i> Evaluation Period
+                                    </div>
+                                    <div class="row" style="gap: 16px;">
+                                        <div style="flex: 1;">
+                                            <div class="form-group">
+                                                <label for="evaluation_start_date">Start Date<span class="required">*</span></label>
+                                                <input type="date" id="evaluation_start_date" name="evaluation_start_date" required>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 1;">
+                                            <div class="form-group">
+                                                <label for="evaluation_end_date">End Date<span class="required">*</span></label>
+                                                <input type="date" id="evaluation_end_date" name="evaluation_end_date" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Cycle End -->
+                                <div class="timeline-item">
+                                    <div class="timeline-title" style="color: var(--error);">
+                                        <i class="fas fa-flag-checkered"></i> Cycle Closure
+                                    </div>
+                                    <div class="row" style="gap: 16px;">
+                                        <div style="flex: 1;">
+                                            <div class="form-group">
+                                                <label for="cycle_end_date">Cycle End Date<span class="required">*</span></label>
+                                                <input type="date" id="cycle_end_date" name="cycle_end_date" required>
+                                            </div>
+                                        </div>
+                                        <div style="flex: 1;"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="alert alert-warning">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <div>
+                                    <strong>Important:</strong> Evaluation Start Date must be after Goal Setting End Date (no overlap allowed).
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="card">
+                            <div class="form-footer">
+                                <div style="font-size: 14px; color: var(--neutral-600);">
+                                    <i class="fas fa-info-circle"></i>
+                                    Fields marked with <span style="color: var(--error);">*</span> are required
+                                </div>
+                                <div style="display: flex; gap: 12px;">
+                                    <a href="list.php" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                    <button type="submit" name="action" value="save_draft" class="btn btn-outline">
+                                        <i class="fas fa-save"></i> Save as Draft
+                                    </button>
+                                    <button type="submit" name="action" value="create_active" class="btn btn-primary">
+                                        <i class="fas fa-check"></i> Create and Activate
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-4">
+                    <div class="card" style="background: var(--info-light); border-left: 4px solid var(--info);">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-question-circle"></i> Quick Help
+                        </div>
+                        <div style="font-size: 14px;">
+                            <strong>Cycle Workflow:</strong>
+                            <ol style="margin: 8px 0; padding-left: 20px; font-size: 13px;">
+                                <li>HR creates appraisal cycle</li>
+                                <li>Managers set goals</li>
+                                <li>Employees self-assess</li>
+                                <li>Managers rate employees</li>
+                                <li>Reviewers approve</li>
+                                <li>Employees acknowledge</li>
+                            </ol>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 16px; background: var(--warning-light); border-left: 4px solid var(--warning);">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-lightbulb"></i> Best Practices
+                        </div>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+                            <li style="margin-bottom: 8px;">Allow 2-3 weeks for goal setting</li>
+                            <li style="margin-bottom: 8px;">Allow 4-6 weeks for evaluation</li>
+                            <li>Create as draft first to review</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleMenu(menuId) {
+            const menu = document.getElementById('menu-' + menuId);
+            const toggle = event.currentTarget.querySelector('.sidebar-menu-toggle');
+            menu.classList.toggle('expanded');
+            toggle.classList.toggle('expanded');
+        }
+
+        // Date validation
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('createCycleForm');
+            const goalStart = document.getElementById('goal_setting_start_date');
+            const goalEnd = document.getElementById('goal_setting_end_date');
+            const evalStart = document.getElementById('evaluation_start_date');
+            const evalEnd = document.getElementById('evaluation_end_date');
+            const cycleEnd = document.getElementById('cycle_end_date');
+
+            function validateDates() {
+                const errors = [];
+
+                if (goalStart.value && goalEnd.value && new Date(goalEnd.value) <= new Date(goalStart.value)) {
+                    errors.push('Goal End Date must be after Goal Start Date');
+                }
+
+                if (goalEnd.value && evalStart.value && new Date(evalStart.value) <= new Date(goalEnd.value)) {
+                    errors.push('Evaluation Start Date must be after Goal End Date (no overlap)');
+                }
+
+                if (evalStart.value && evalEnd.value && new Date(evalEnd.value) <= new Date(evalStart.value)) {
+                    errors.push('Evaluation End Date must be after Evaluation Start Date');
+                }
+
+                if (evalEnd.value && cycleEnd.value && new Date(cycleEnd.value) < new Date(evalEnd.value)) {
+                    errors.push('Cycle End Date must be on or after Evaluation End Date');
+                }
+
+                const alert = document.getElementById('validationAlert');
+                const errorsList = document.getElementById('validationErrors');
+
+                if (errors.length > 0) {
+                    errorsList.innerHTML = errors.map(err => `<li>${err}</li>`).join('');
+                    alert.classList.remove('d-none');
+                    return false;
+                } else {
+                    alert.classList.add('d-none');
+                    return true;
+                }
+            }
+
+            [goalStart, goalEnd, evalStart, evalEnd, cycleEnd].forEach(input => {
+                input.addEventListener('change', validateDates);
+            });
+
+            form.addEventListener('submit', function(e) {
+                if (!validateDates()) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                }
+            });
+
+            // Auto-fill helpers
+            goalEnd.addEventListener('change', function() {
+                if (this.value && !evalStart.value) {
+                    const nextDay = new Date(this.value);
+                    nextDay.setDate(nextDay.getDate() + 1);
+                    evalStart.value = nextDay.toISOString().split('T')[0];
+                }
+            });
+
+            evalEnd.addEventListener('change', function() {
+                if (this.value && !cycleEnd.value) {
+                    cycleEnd.value = this.value;
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Select Employee Competencies - AMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Top Navigation Bar (Fixed) */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-default);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 12px;
+            border-radius: var(--radius-md);
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover { background: var(--neutral-200); }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .navbar-logo { height: 36px; width: auto; }
+
+        .navbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-default);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover { background: var(--neutral-200); }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 240px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow-y: auto;
+            padding: 16px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .left-sidebar.collapsed { transform: translateX(-240px); }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-default);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--neutral-100);
+            text-decoration: none;
+        }
+
+        .sidebar-nav-item.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-item i { width: 20px; text-align: center; }
+
+        .sidebar-menu-group { margin-top: 16px; }
+
+        .sidebar-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            color: var(--neutral-600);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu-header:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+        }
+
+        .sidebar-menu-toggle {
+            font-size: 10px;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-menu-toggle.expanded { transform: rotate(90deg); }
+
+        .sidebar-menu-items {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            max-height: 0;
+        }
+
+        .sidebar-menu-items.expanded { max-height: 500px; }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+        .main-content.expanded { margin-left: 0; }
+
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .row { display: flex; gap: 20px; }
+        .col-8 { flex: 0 0 66.666%; }
+        .col-4 { flex: 0 0 33.333%; }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin: -20px -20px 20px;
+            padding: 16px 20px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: 2px solid var(--brand-primary);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+
+        /* Employee Info Banner */
+        .employee-banner {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .employee-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .employee-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+        }
+
+        .employee-meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Competency Selection */
+        .competency-category {
+            margin-bottom: 20px;
+        }
+
+        .category-header {
+            background: var(--neutral-100);
+            padding: 12px 16px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            margin-bottom: 12px;
+        }
+
+        .category-header:hover { background: var(--neutral-200); }
+
+        .category-toggle {
+            transition: transform 0.2s;
+        }
+
+        .category-toggle.expanded { transform: rotate(90deg); }
+
+        .competency-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .competency-list.expanded { max-height: 800px; }
+
+        .competency-item {
+            border: 2px solid var(--neutral-300);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .competency-item:hover {
+            border-color: var(--brand-primary);
+            background: rgba(197, 58, 58, 0.05);
+        }
+
+        .competency-item.selected {
+            border-color: var(--brand-primary);
+            background: rgba(197, 58, 58, 0.1);
+        }
+
+        .competency-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .competency-details {
+            flex: 1;
+        }
+
+        .competency-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .competency-description {
+            font-size: 13px;
+            color: var(--neutral-600);
+        }
+
+        .competency-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-technical { background: var(--info-light); color: var(--info); }
+        .badge-behavioral { background: var(--success-light); color: var(--success); }
+        .badge-leadership { background: var(--warning-light); color: var(--warning); }
+
+        /* Selected Competencies Preview */
+        .selected-preview {
+            background: var(--neutral-100);
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+        }
+
+        .selected-count {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .count-badge {
+            background: var(--brand-primary);
+            color: var(--white);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        .count-badge.full {
+            background: var(--success);
+        }
+
+        .selected-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .selected-tag {
+            background: var(--brand-primary);
+            color: var(--white);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .remove-tag {
+            background: transparent;
+            border: none;
+            color: var(--white);
+            cursor: pointer;
+            padding: 0;
+            font-size: 14px;
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-dark);
+        }
+
+        .btn-primary:disabled {
+            background: var(--neutral-400);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        /* Form Footer */
+        .form-footer {
+            background: var(--neutral-100);
+            padding: 20px;
+            margin: 20px -20px -20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        @media (max-width: 768px) {
+            .left-sidebar { transform: translateX(-240px); }
+            .left-sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .row { flex-direction: column; }
+            .col-8, .col-4 { flex: 0 0 100%; }
+        }
+
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="../dashboard.php" class="navbar-brand">
+            <img src="../assets/images/kaizenflowlogo.png" alt="KaizenFlow" class="navbar-logo">
+            Appraisal Management System
+        </a>
+
+        <div class="navbar-nav">
+            <a href="../notifications/list.php" class="nav-link" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="user-dropdown">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Rajesh Kumar (Manager)</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <div class="left-sidebar" id="leftSidebar">
+        <a href="../dashboard.php" class="sidebar-nav-item">
+            <i class="fas fa-gauge"></i> Dashboard
+        </a>
+
+        <a href="../appraisals/my_appraisal.php" class="sidebar-nav-item">
+            <i class="fas fa-chart-line"></i> My Appraisal
+        </a>
+
+        <!-- Team Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('team')">
+                <span>Team Appraisals</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-team">
+                <a href="../appraisals/my_team.php" class="sidebar-nav-item active">
+                    <i class="fas fa-users"></i> My Team
+                </a>
+                <a href="../appraisals/goals_bulk_import.php" class="sidebar-nav-item">
+                    <i class="fas fa-file-import"></i> Import Goals
+                </a>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('reports')">
+                <span>Reports</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle"></i>
+            </div>
+            <div class="sidebar-menu-items" id="menu-reports">
+                <a href="../reports/my_performance.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-bar"></i> My Performance
+                </a>
+                <a href="../reports/team_performance.php" class="sidebar-nav-item">
+                    <i class="fas fa-users"></i> Team Performance
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1>
+                    <i class="fas fa-star" style="color: var(--brand-primary);"></i>
+                    Select Employee Competencies
+                </h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li><a href="../dashboard.php">Dashboard</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="my_team.php">My Team</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="view.php?id=312">Amit Patel - Appraisal</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li>Select Competencies</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Employee Info Banner -->
+            <div class="employee-banner">
+                <div class="employee-avatar">AP</div>
+                <div class="employee-info">
+                    <h2>Amit Patel</h2>
+                    <div class="employee-meta">
+                        <i class="fas fa-id-badge"></i> EMP-312 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-briefcase"></i> Software Engineer &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-calendar-alt"></i> Annual Appraisal 2025
+                    </div>
+                </div>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>About Competencies:</strong> Select up to 7 competencies from the organization's competency library.
+                    These competencies will be evaluated alongside goals during the appraisal process.
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-8">
+                    <form id="competenciesForm" method="POST" action="competencies_select.php">
+                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                        <input type="hidden" name="appraisal_id" value="312">
+
+                        <!-- Selected Competencies Preview -->
+                        <div class="selected-preview">
+                            <div class="selected-count">
+                                <span class="count-badge" id="countBadge">3</span>
+                                <span>Selected: <strong><span id="selectedCount">3</span> / 7</strong></span>
+                            </div>
+                            <div class="selected-items" id="selectedItems">
+                                <div class="selected-tag">
+                                    Problem Solving
+                                    <button type="button" class="remove-tag" onclick="unselectCompetency('comp_5')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="selected-tag">
+                                    Code Quality
+                                    <button type="button" class="remove-tag" onclick="unselectCompetency('comp_8')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                                <div class="selected-tag">
+                                    Teamwork
+                                    <button type="button" class="remove-tag" onclick="unselectCompetency('comp_15')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Warning Alert (shown when limit reached) -->
+                        <div class="alert alert-warning d-none" id="limitAlert">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <div>
+                                <strong>Maximum Limit Reached:</strong> You can select up to 7 competencies only.
+                                Please deselect a competency to select a new one.
+                            </div>
+                        </div>
+
+                        <!-- Competencies by Category -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-list"></i> Organization Competency Library
+                            </div>
+
+                            <!-- Technical Competencies -->
+                            <div class="competency-category">
+                                <div class="category-header" onclick="toggleCategory('technical')">
+                                    <span><i class="fas fa-code"></i> Technical Competencies (12 available)</span>
+                                    <i class="fas fa-chevron-right category-toggle expanded"></i>
+                                </div>
+                                <div class="competency-list expanded" id="category-technical">
+
+                                    <!-- Competency 1 (Selected) -->
+                                    <div class="competency-item selected" onclick="toggleCompetency('comp_5')">
+                                        <input type="checkbox" name="competencies[]" value="5" id="comp_5" class="competency-checkbox" checked>
+                                        <label for="comp_5" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Problem Solving</div>
+                                                <div class="competency-description">
+                                                    Ability to analyze complex problems, identify root causes, and develop effective solutions
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-technical">Technical</span>
+                                    </div>
+
+                                    <!-- Competency 2 (Not Selected) -->
+                                    <div class="competency-item" onclick="toggleCompetency('comp_6')">
+                                        <input type="checkbox" name="competencies[]" value="6" id="comp_6" class="competency-checkbox">
+                                        <label for="comp_6" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Technical Design</div>
+                                                <div class="competency-description">
+                                                    Design scalable and maintainable software architectures and systems
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-technical">Technical</span>
+                                    </div>
+
+                                    <!-- Competency 3 (Not Selected) -->
+                                    <div class="competency-item" onclick="toggleCompetency('comp_7')">
+                                        <input type="checkbox" name="competencies[]" value="7" id="comp_7" class="competency-checkbox">
+                                        <label for="comp_7" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Testing & Quality Assurance</div>
+                                                <div class="competency-description">
+                                                    Write comprehensive tests, perform code reviews, ensure code quality standards
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-technical">Technical</span>
+                                    </div>
+
+                                    <!-- Competency 4 (Selected) -->
+                                    <div class="competency-item selected" onclick="toggleCompetency('comp_8')">
+                                        <input type="checkbox" name="competencies[]" value="8" id="comp_8" class="competency-checkbox" checked>
+                                        <label for="comp_8" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Code Quality</div>
+                                                <div class="competency-description">
+                                                    Write clean, maintainable, well-documented code following best practices
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-technical">Technical</span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Behavioral Competencies -->
+                            <div class="competency-category">
+                                <div class="category-header" onclick="toggleCategory('behavioral')">
+                                    <span><i class="fas fa-users"></i> Behavioral Competencies (8 available)</span>
+                                    <i class="fas fa-chevron-right category-toggle expanded"></i>
+                                </div>
+                                <div class="competency-list expanded" id="category-behavioral">
+
+                                    <!-- Competency 5 (Not Selected) -->
+                                    <div class="competency-item" onclick="toggleCompetency('comp_14')">
+                                        <input type="checkbox" name="competencies[]" value="14" id="comp_14" class="competency-checkbox">
+                                        <label for="comp_14" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Communication</div>
+                                                <div class="competency-description">
+                                                    Effectively communicate ideas, listen actively, and collaborate with stakeholders
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-behavioral">Behavioral</span>
+                                    </div>
+
+                                    <!-- Competency 6 (Selected) -->
+                                    <div class="competency-item selected" onclick="toggleCompetency('comp_15')">
+                                        <input type="checkbox" name="competencies[]" value="15" id="comp_15" class="competency-checkbox" checked>
+                                        <label for="comp_15" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Teamwork</div>
+                                                <div class="competency-description">
+                                                    Work collaboratively with team members, share knowledge, support team goals
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-behavioral">Behavioral</span>
+                                    </div>
+
+                                    <!-- Competency 7 (Not Selected) -->
+                                    <div class="competency-item" onclick="toggleCompetency('comp_16')">
+                                        <input type="checkbox" name="competencies[]" value="16" id="comp_16" class="competency-checkbox">
+                                        <label for="comp_16" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Adaptability</div>
+                                                <div class="competency-description">
+                                                    Adapt to changing priorities, learn new technologies, embrace change
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-behavioral">Behavioral</span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <!-- Leadership Competencies -->
+                            <div class="competency-category">
+                                <div class="category-header" onclick="toggleCategory('leadership')">
+                                    <span><i class="fas fa-chess-king"></i> Leadership Competencies (5 available)</span>
+                                    <i class="fas fa-chevron-right category-toggle"></i>
+                                </div>
+                                <div class="competency-list" id="category-leadership">
+
+                                    <!-- Competency 8 (Not Selected) -->
+                                    <div class="competency-item" onclick="toggleCompetency('comp_22')">
+                                        <input type="checkbox" name="competencies[]" value="22" id="comp_22" class="competency-checkbox">
+                                        <label for="comp_22" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Mentoring</div>
+                                                <div class="competency-description">
+                                                    Guide and mentor junior team members, share knowledge, support their growth
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-leadership">Leadership</span>
+                                    </div>
+
+                                    <!-- Competency 9 (Not Selected) -->
+                                    <div class="competency-item" onclick="toggleCompetency('comp_23')">
+                                        <input type="checkbox" name="competencies[]" value="23" id="comp_23" class="competency-checkbox">
+                                        <label for="comp_23" style="flex: 1; cursor: pointer; margin: 0;">
+                                            <div class="competency-details">
+                                                <div class="competency-name">Decision Making</div>
+                                                <div class="competency-description">
+                                                    Make informed decisions, evaluate risks, take ownership of outcomes
+                                                </div>
+                                            </div>
+                                        </label>
+                                        <span class="competency-badge badge-leadership">Leadership</span>
+                                    </div>
+
+                                </div>
+                            </div>
+
+                            <div class="form-footer">
+                                <div style="font-size: 14px; color: var(--neutral-600);">
+                                    <i class="fas fa-info-circle"></i>
+                                    Select 1-7 competencies for this employee
+                                </div>
+                                <div style="display: flex; gap: 12px;">
+                                    <a href="view.php?id=312" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary" id="saveBtn">
+                                        <i class="fas fa-save"></i> Save Competencies
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-4">
+                    <div class="card" style="background: var(--info-light); border-left: 4px solid var(--info);">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-lightbulb"></i> Selection Guidelines
+                        </div>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+                            <li style="margin-bottom: 8px;">Choose competencies relevant to employee's role</li>
+                            <li style="margin-bottom: 8px;">Mix of technical and behavioral competencies recommended</li>
+                            <li style="margin-bottom: 8px;">Minimum 1, maximum 7 competencies</li>
+                            <li>Competencies can be changed until employee submits self-assessment</li>
+                        </ul>
+                    </div>
+
+                    <div class="card" style="margin-top: 16px; background: var(--warning-light); border-left: 4px solid var(--warning);">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-exclamation-triangle"></i> Important Notes
+                        </div>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+                            <li style="margin-bottom: 8px;">Competencies will be rated 1-5 with mandatory comments</li>
+                            <li style="margin-bottom: 8px;">Both employee and manager will rate these competencies</li>
+                            <li>Final score = Simple average of all competency ratings</li>
+                        </ul>
+                    </div>
+
+                    <div class="card" style="margin-top: 16px;">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-check-circle" style="color: var(--success);"></i> Goals Already Set
+                        </div>
+                        <div style="font-size: 14px; color: var(--neutral-600);">
+                            5 goals defined with total weightage of 100%
+                        </div>
+                        <a href="goals_edit.php?appraisal_id=312" style="color: var(--brand-primary); font-size: 13px; margin-top: 8px; display: inline-block;">
+                            <i class="fas fa-edit"></i> Edit Goals
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleMenu(menuId) {
+            const menu = document.getElementById('menu-' + menuId);
+            const toggle = event.currentTarget.querySelector('.sidebar-menu-toggle');
+            menu.classList.toggle('expanded');
+            toggle.classList.toggle('expanded');
+        }
+
+        function toggleCategory(categoryId) {
+            const categoryList = document.getElementById('category-' + categoryId);
+            const toggle = event.currentTarget.querySelector('.category-toggle');
+            categoryList.classList.toggle('expanded');
+            toggle.classList.toggle('expanded');
+        }
+
+        function toggleCompetency(competencyId) {
+            const checkbox = document.getElementById(competencyId);
+            const item = checkbox.closest('.competency-item');
+            const selectedCount = document.querySelectorAll('.competency-checkbox:checked').length;
+
+            // Check if trying to select more than 7
+            if (!checkbox.checked && selectedCount >= 7) {
+                document.getElementById('limitAlert').classList.remove('d-none');
+                return;
+            }
+
+            // Hide limit alert if below 7
+            if (selectedCount < 7) {
+                document.getElementById('limitAlert').classList.add('d-none');
+            }
+
+            // Toggle checkbox
+            checkbox.checked = !checkbox.checked;
+            item.classList.toggle('selected');
+
+            updateSelectedPreview();
+        }
+
+        function unselectCompetency(competencyId) {
+            const checkbox = document.getElementById(competencyId);
+            const item = checkbox.closest('.competency-item');
+
+            checkbox.checked = false;
+            item.classList.remove('selected');
+
+            updateSelectedPreview();
+        }
+
+        function updateSelectedPreview() {
+            const checkboxes = document.querySelectorAll('.competency-checkbox:checked');
+            const count = checkboxes.length;
+            const countBadge = document.getElementById('countBadge');
+            const selectedCount = document.getElementById('selectedCount');
+            const selectedItems = document.getElementById('selectedItems');
+            const saveBtn = document.getElementById('saveBtn');
+
+            selectedCount.textContent = count;
+            countBadge.textContent = count;
+
+            if (count === 7) {
+                countBadge.classList.add('full');
+            } else {
+                countBadge.classList.remove('full');
+            }
+
+            // Update preview tags
+            selectedItems.innerHTML = '';
+            checkboxes.forEach(checkbox => {
+                const label = document.querySelector(`label[for="${checkbox.id}"]`);
+                const name = label.querySelector('.competency-name').textContent;
+
+                const tag = document.createElement('div');
+                tag.className = 'selected-tag';
+                tag.innerHTML = `
+                    ${name}
+                    <button type="button" class="remove-tag" onclick="unselectCompetency('${checkbox.id}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                selectedItems.appendChild(tag);
+            });
+
+            // Disable save button if no competencies selected
+            saveBtn.disabled = count === 0;
+
+            // Hide limit alert if below 7
+            if (count < 7) {
+                document.getElementById('limitAlert').classList.add('d-none');
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateSelectedPreview();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1051 @@
+# Performance Management System (PMS)
+## Entity-Relationship Diagram
+
+**Version:** 1.0
+**Date:** November 8, 2025
+**Database:** kaizenap_ams_db
+**Purpose:** Complete database schema for PMS application
+
+---
+
+## Table of Contents
+
+1. [Overview](#overview)
+2. [Entity Groups](#entity-groups)
+3. [Table Definitions](#table-definitions)
+4. [Relationships](#relationships)
+5. [Visual Diagram Description](#visual-diagram-description)
+
+---
+
+## Overview
+
+### Database Statistics
+
+- **Total Tables:** 19
+- **Normalized to:** 3NF (Third Normal Form)
+- **Primary Keys:** Auto-increment INT
+- **Foreign Keys:** All relationships enforced
+- **Soft Delete:** Implemented on all master and transactional tables
+- **Audit Fields:** created_at, updated_at, created_by, updated_by on all tables
+
+### Standard Columns (Present in All Tables)
+
+```sql
+id                  INT UNSIGNED AUTO_INCREMENT PRIMARY KEY
+created_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+updated_at          TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+created_by          INT UNSIGNED (KaizenAuth user ID)
+updated_by          INT UNSIGNED NULL (KaizenAuth user ID)
+is_deleted          TINYINT(1) DEFAULT 0
+deleted_at          TIMESTAMP NULL
+deleted_by          INT UNSIGNED NULL (KaizenAuth user ID)
+```
+
+---
+
+## Entity Groups
+
+### Group 1: User Management & RBAC
+1. **users** - KaizenAuth user accounts
+2. **roles** - System roles (Admin, HR, Manager, Employee)
+3. **permissions** - Permission definitions
+4. **role_permissions** - Junction table for role-permission mapping
+5. **user_roles** - Junction table for user-role assignment
+
+### Group 2: Organizational Structure
+6. **departments** - Department hierarchy
+7. **employees** - Employee master data with reporting structure
+
+### Group 3: Appraisal Configuration
+8. **appraisal_cycles** - Performance review cycles
+9. **competencies_master** - Organization-wide competency library
+
+### Group 4: Appraisal Core
+10. **appraisals** - Main appraisal records
+
+### Group 5: Goals & Ratings
+11. **goals** - Employee goals with weightage
+12. **goal_ratings** - Goal ratings (self, manager)
+13. **goal_audit_log** - Goal change history
+
+### Group 6: Competencies & Ratings
+14. **employee_competencies** - Competencies assigned to employee for appraisal
+15. **competency_ratings** - Competency ratings (self, manager)
+
+### Group 7: Feedback & Reviews
+16. **feedback_360** - 360-degree feedback records
+17. **appraisal_revisions** - Reviewer rejection/approval history
+18. **appraisal_status_history** - Status change tracking
+
+### Group 8: Supporting Data
+19. **documents** - Uploaded files
+20. **notifications** - In-app notifications
+21. **audit_logs** - System-wide audit trail
+
+---
+
+## Table Definitions
+
+### 1. users
+
+**Purpose:** Store KaizenAuth user accounts
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| kaizen_auth_id | VARCHAR(100) | NOT NULL, UNIQUE | KaizenAuth user ID |
+| email | VARCHAR(255) | NOT NULL, UNIQUE | User email |
+| first_name | VARCHAR(100) | NOT NULL | First name |
+| last_name | VARCHAR(100) | NOT NULL | Last name |
+| status | ENUM('active', 'inactive') | NOT NULL, DEFAULT 'active' | Account status |
+| last_login | TIMESTAMP | NULL | Last login time |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `kaizen_auth_id`
+- UNIQUE KEY: `email`
+- INDEX: `status`
+
+**Notes:**
+- Populated from KaizenAuth on first login
+- Updated from KaizenAuth on subsequent logins
+- Soft delete not applicable (account never deleted, only status changed)
+
+---
+
+### 2. roles
+
+**Purpose:** Define system roles
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| role_name | VARCHAR(50) | NOT NULL, UNIQUE | Role name |
+| role_key | VARCHAR(50) | NOT NULL, UNIQUE | Role key (admin, hr, manager, employee) |
+| description | TEXT | NULL | Role description |
+| is_system | TINYINT(1) | NOT NULL, DEFAULT 0 | System role (cannot delete) |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `role_key`
+
+**Sample Data:**
+```sql
+(1, 'Administrator', 'admin', 'System administrator with full access', 1)
+(2, 'HR', 'hr', 'Human Resources - manage appraisals organization-wide', 1)
+(3, 'Manager', 'manager', 'People manager - manage team appraisals', 1)
+(4, 'Employee', 'employee', 'Individual contributor', 1)
+```
+
+---
+
+### 3. permissions
+
+**Purpose:** Define granular permissions
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| permission_key | VARCHAR(100) | NOT NULL, UNIQUE | Permission key (e.g., appraisal.rate) |
+| module | VARCHAR(50) | NOT NULL | Module name |
+| action | VARCHAR(50) | NOT NULL | Action name |
+| description | VARCHAR(255) | NOT NULL | Human-readable description |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `permission_key`
+- INDEX: `module`
+
+**Sample Permissions:**
+```
+cycles.manage, cycles.view, cycles.close
+employees.manage, employees.view, employees.import, employees.export
+goals.set, goals.edit, goals.view
+appraisal.self_assess, appraisal.rate, appraisal.review, appraisal.acknowledge, appraisal.share
+feedback.request, feedback.provide, feedback.view
+competencies.manage, competencies.assign
+reports.department, reports.organization, reports.own
+data.export, data.import
+```
+
+---
+
+### 4. role_permissions
+
+**Purpose:** Map permissions to roles
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| role_id | INT UNSIGNED | NOT NULL, FK → roles(id) | Role reference |
+| permission_id | INT UNSIGNED | NOT NULL, FK → permissions(id) | Permission reference |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `role_id, permission_id`
+- FOREIGN KEY: `role_id` → `roles(id)` ON DELETE CASCADE
+- FOREIGN KEY: `permission_id` → `permissions(id)` ON DELETE CASCADE
+
+---
+
+### 5. user_roles
+
+**Purpose:** Assign roles to users
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| user_id | INT UNSIGNED | NOT NULL, FK → users(id) | User reference |
+| role_id | INT UNSIGNED | NOT NULL, FK → roles(id) | Role reference |
+| assigned_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID who assigned |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `user_id, role_id`
+- FOREIGN KEY: `user_id` → `users(id)` ON DELETE CASCADE
+- FOREIGN KEY: `role_id` → `roles(id)` ON DELETE CASCADE
+
+**Notes:**
+- User can have multiple roles
+- Most users will have exactly one role
+- HR might have both 'hr' and 'manager' roles
+
+---
+
+### 6. departments
+
+**Purpose:** Organizational department hierarchy
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| department_code | VARCHAR(50) | NOT NULL, UNIQUE | Department code |
+| department_name | VARCHAR(255) | NOT NULL | Department name |
+| parent_department_id | INT UNSIGNED | NULL, FK → departments(id) | Parent department |
+| department_head_id | INT UNSIGNED | NULL, FK → employees(id) | Department head |
+| description | TEXT | NULL | Department description |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| updated_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `department_code`
+- INDEX: `parent_department_id`
+- INDEX: `is_deleted`
+- FOREIGN KEY: `parent_department_id` → `departments(id)` ON DELETE RESTRICT
+- FOREIGN KEY: `department_head_id` → `employees(id)` ON DELETE SET NULL
+
+**Notes:**
+- Self-referencing for hierarchy
+- Root departments have parent_department_id = NULL
+- Cannot delete if child departments exist (RESTRICT)
+
+---
+
+### 7. employees
+
+**Purpose:** Employee master data with reporting hierarchy
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| user_id | INT UNSIGNED | NOT NULL, UNIQUE, FK → users(id) | User account reference |
+| employee_code | VARCHAR(50) | NOT NULL, UNIQUE | Employee code |
+| department_id | INT UNSIGNED | NOT NULL, FK → departments(id) | Department |
+| manager_id | INT UNSIGNED | NULL, FK → employees(id) | Direct manager |
+| hierarchy_level | TINYINT | NOT NULL, DEFAULT 0 | 0=employee, 1=lead, 2=manager, 3=director, 4=exec |
+| designation | VARCHAR(100) | NULL | Job title |
+| join_date | DATE | NOT NULL | Joining date |
+| status | ENUM('active', 'inactive', 'exited') | NOT NULL, DEFAULT 'active' | Employment status |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| updated_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `user_id`
+- UNIQUE KEY: `employee_code`
+- INDEX: `department_id`
+- INDEX: `manager_id`
+- INDEX: `status`, `is_deleted`
+- FOREIGN KEY: `user_id` → `users(id)` ON DELETE CASCADE
+- FOREIGN KEY: `department_id` → `departments(id)` ON DELETE RESTRICT
+- FOREIGN KEY: `manager_id` → `employees(id)` ON DELETE RESTRICT
+
+**Notes:**
+- Self-referencing for reporting hierarchy
+- Top-level executives have manager_id = NULL
+- Hierarchy level helps with permission checks and reporting
+
+---
+
+### 8. appraisal_cycles
+
+**Purpose:** Define performance review cycles
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| cycle_name | VARCHAR(255) | NOT NULL | Cycle name (e.g., "Annual 2025") |
+| cycle_year | YEAR | NOT NULL | Calendar year |
+| goal_setting_start_date | DATE | NOT NULL | Goal setting period start |
+| goal_setting_end_date | DATE | NOT NULL | Goal setting period end |
+| evaluation_start_date | DATE | NOT NULL | Evaluation period start |
+| evaluation_end_date | DATE | NOT NULL | Evaluation period end |
+| cycle_end_date | DATE | NOT NULL | Overall cycle end date |
+| status | ENUM('draft', 'active', 'closed') | NOT NULL, DEFAULT 'draft' | Cycle status |
+| force_closed | TINYINT(1) | DEFAULT 0 | Force closed by admin |
+| force_close_reason | TEXT | NULL | Reason for force close |
+| force_closed_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| force_closed_at | TIMESTAMP | NULL | Force close timestamp |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| updated_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `cycle_name`
+- INDEX: `cycle_year`, `status`
+- INDEX: `is_deleted`
+
+**Constraints:**
+- CHECK: `evaluation_start_date > goal_setting_end_date` (no overlap)
+- CHECK: `cycle_end_date >= evaluation_end_date`
+
+**Notes:**
+- Phase 1: Only one active cycle allowed at a time
+- Phase 2: May support multiple simultaneous cycles
+
+---
+
+### 9. competencies_master
+
+**Purpose:** Organization-wide competency library
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| competency_code | VARCHAR(50) | NOT NULL, UNIQUE | Competency code |
+| competency_name | VARCHAR(255) | NOT NULL | Competency name |
+| description | TEXT | NULL | Detailed description |
+| category | ENUM('technical', 'behavioral', 'leadership', 'core') | NOT NULL | Competency category |
+| status | ENUM('active', 'inactive') | NOT NULL, DEFAULT 'active' | Status |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| updated_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `competency_code`
+- INDEX: `category`, `status`
+- INDEX: `is_deleted`
+
+**Sample Data:**
+```
+Technical: Programming, Database Design, System Architecture
+Behavioral: Communication, Teamwork, Conflict Resolution
+Leadership: Strategic Thinking, People Management, Decision Making
+Core: Customer Focus, Innovation, Quality Orientation
+```
+
+---
+
+### 10. appraisals
+
+**Purpose:** Main appraisal records (one per employee per cycle)
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| cycle_id | INT UNSIGNED | NOT NULL, FK → appraisal_cycles(id) | Appraisal cycle |
+| employee_id | INT UNSIGNED | NOT NULL, FK → employees(id) | Employee being appraised |
+| manager_id | INT UNSIGNED | NOT NULL, FK → employees(id) | Manager/appraiser |
+| reviewer_id | INT UNSIGNED | NOT NULL, FK → employees(id) | Reviewer |
+| status | ENUM('goal_setting', 'in_progress', 'employee_submitted', 'manager_rating', '360_feedback', 'pending_review', 'revision_requested', 'approved', 'shared', 'acknowledged', 'closed') | NOT NULL, DEFAULT 'goal_setting' | Current status |
+| employee_self_assessment_submitted | TINYINT(1) | DEFAULT 0 | Employee submitted flag |
+| employee_self_assessment_date | TIMESTAMP | NULL | Employee submission time |
+| manager_rating_submitted | TINYINT(1) | DEFAULT 0 | Manager submitted flag |
+| manager_rating_date | TIMESTAMP | NULL | Manager submission time |
+| reviewer_approved | TINYINT(1) | DEFAULT 0 | Reviewer approved flag |
+| reviewer_approved_date | TIMESTAMP | NULL | Reviewer approval time |
+| shared_with_employee | TINYINT(1) | DEFAULT 0 | Manager shared with employee |
+| shared_date | TIMESTAMP | NULL | Share timestamp |
+| employee_acknowledged | TINYINT(1) | DEFAULT 0 | Employee acknowledged |
+| employee_acknowledged_date | TIMESTAMP | NULL | Acknowledgment time |
+| employee_acknowledgment_comments | TEXT | NULL | Employee comments on acknowledgment |
+| goals_locked | TINYINT(1) | DEFAULT 0 | Goals locked flag |
+| goals_locked_date | TIMESTAMP | NULL | Goals lock timestamp |
+| goal_score | DECIMAL(5,2) | NULL | Calculated goal score (weighted) |
+| competency_score | DECIMAL(5,2) | NULL | Calculated competency score (average) |
+| overall_rating | DECIMAL(5,2) | NULL | Overall rating (if combined) |
+| revision_count | INT | DEFAULT 0 | Number of times sent back by reviewer |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| updated_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `cycle_id, employee_id` (one appraisal per employee per cycle)
+- INDEX: `employee_id`
+- INDEX: `manager_id`
+- INDEX: `reviewer_id`
+- INDEX: `status`
+- INDEX: `is_deleted`
+- FOREIGN KEY: `cycle_id` → `appraisal_cycles(id)` ON DELETE CASCADE
+- FOREIGN KEY: `employee_id` → `employees(id)` ON DELETE CASCADE
+- FOREIGN KEY: `manager_id` → `employees(id)` ON DELETE RESTRICT
+- FOREIGN KEY: `reviewer_id` → `employees(id)` ON DELETE RESTRICT
+
+**Notes:**
+- Central table linking all appraisal components
+- Tracks workflow state through status field
+- Many boolean flags for workflow checkpoints
+
+---
+
+### 11. goals
+
+**Purpose:** Employee goals with weightage
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| goal_title | VARCHAR(255) | NOT NULL | Goal title |
+| goal_description | TEXT | NULL | Detailed description |
+| weightage_percent | DECIMAL(5,2) | NOT NULL | Weightage (must total 100) |
+| target | TEXT | NULL | Target/success criteria |
+| measurement_criteria | TEXT | NULL | How to measure achievement |
+| display_order | INT | DEFAULT 0 | Display order |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| updated_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `appraisal_id`
+- INDEX: `is_deleted`
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+
+**Constraints:**
+- CHECK: `weightage_percent > 0 AND weightage_percent <= 100`
+- Application-level: SUM(weightage_percent) per appraisal_id must equal 100
+
+**Notes:**
+- 1-10 goals per appraisal
+- Total weightage must equal 100%
+- Editable until employee submits self-assessment
+
+---
+
+### 12. goal_ratings
+
+**Purpose:** Ratings for goals (self and manager)
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| goal_id | INT UNSIGNED | NOT NULL, FK → goals(id) | Goal reference |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference (denormalized for speed) |
+| rater_type | ENUM('self', 'manager') | NOT NULL | Who rated |
+| rater_id | INT UNSIGNED | NOT NULL | KaizenAuth user ID of rater |
+| rating | TINYINT | NOT NULL | Rating (1-5) |
+| comments | TEXT | NULL | Rating comments |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `goal_id, rater_type` (one rating per goal per rater type)
+- INDEX: `appraisal_id`
+- INDEX: `rater_type`
+- FOREIGN KEY: `goal_id` → `goals(id)` ON DELETE CASCADE
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+
+**Constraints:**
+- CHECK: `rating >= 1 AND rating <= 5`
+
+---
+
+### 13. goal_audit_log
+
+**Purpose:** Track all goal modifications
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| goal_id | INT UNSIGNED | NOT NULL, FK → goals(id) | Goal reference |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| change_type | ENUM('created', 'updated', 'deleted') | NOT NULL | Type of change |
+| field_changed | VARCHAR(100) | NULL | Which field changed |
+| old_value | TEXT | NULL | Old value (JSON) |
+| new_value | TEXT | NULL | New value (JSON) |
+| changed_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| changed_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Change timestamp |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `goal_id`
+- INDEX: `appraisal_id`
+- INDEX: `changed_at`
+- FOREIGN KEY: `goal_id` → `goals(id)` ON DELETE CASCADE
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+
+**Notes:**
+- Complete audit trail for goal changes
+- Visible to employee when goals modified
+- Used for notifications
+
+---
+
+### 14. employee_competencies
+
+**Purpose:** Competencies assigned to employee for specific appraisal
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| competency_id | INT UNSIGNED | NOT NULL, FK → competencies_master(id) | Competency reference |
+| display_order | INT | DEFAULT 0 | Display order |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| created_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `appraisal_id, competency_id` (no duplicate competencies)
+- INDEX: `competency_id`
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+- FOREIGN KEY: `competency_id` → `competencies_master(id)` ON DELETE RESTRICT
+
+**Constraints:**
+- Application-level: Max 7 competencies per appraisal
+
+**Notes:**
+- Manager selects from competencies_master
+- Max 7 competencies per employee appraisal
+
+---
+
+### 15. competency_ratings
+
+**Purpose:** Ratings for competencies (self and manager)
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| employee_competency_id | INT UNSIGNED | NOT NULL, FK → employee_competencies(id) | Competency assignment |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference (denormalized) |
+| competency_id | INT UNSIGNED | NOT NULL, FK → competencies_master(id) | Competency reference (denormalized) |
+| rater_type | ENUM('self', 'manager') | NOT NULL | Who rated |
+| rater_id | INT UNSIGNED | NOT NULL | KaizenAuth user ID of rater |
+| rating | TINYINT | NOT NULL | Rating (1-5) |
+| comments | TEXT | NOT NULL | Mandatory comments |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- UNIQUE KEY: `employee_competency_id, rater_type`
+- INDEX: `appraisal_id`
+- INDEX: `rater_type`
+- FOREIGN KEY: `employee_competency_id` → `employee_competencies(id)` ON DELETE CASCADE
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+- FOREIGN KEY: `competency_id` → `competencies_master(id)` ON DELETE RESTRICT
+
+**Constraints:**
+- CHECK: `rating >= 1 AND rating <= 5`
+- CHECK: `LENGTH(comments) > 0` (mandatory comments)
+
+---
+
+### 16. feedback_360
+
+**Purpose:** 360-degree feedback records
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| reviewer_id | INT UNSIGNED | NOT NULL, FK → employees(id) | Person providing feedback |
+| feedback_type | ENUM('peer', 'subordinate', 'manager') | NOT NULL | Relationship type |
+| overall_rating | TINYINT | NULL | Overall rating (1-5) |
+| strengths | TEXT | NULL | Strengths noted |
+| areas_for_improvement | TEXT | NULL | Improvement areas |
+| comments | TEXT | NULL | General comments |
+| submitted | TINYINT(1) | DEFAULT 0 | Feedback submitted |
+| submitted_at | TIMESTAMP | NULL | Submission time |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE | Update time |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `appraisal_id`
+- INDEX: `reviewer_id`
+- INDEX: `feedback_type`
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+- FOREIGN KEY: `reviewer_id` → `employees(id)` ON DELETE RESTRICT
+
+**Constraints:**
+- CHECK: `overall_rating IS NULL OR (overall_rating >= 1 AND overall_rating <= 5)`
+
+**Notes:**
+- Named feedback (not anonymous)
+- Visible to employee in real-time
+- Manager selects reviewers
+
+---
+
+### 17. appraisal_revisions
+
+**Purpose:** Track reviewer approvals and rejections
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| reviewer_id | INT UNSIGNED | NOT NULL, FK → employees(id) | Reviewer |
+| action | ENUM('submitted', 'approved', 'rejected') | NOT NULL | Action taken |
+| revision_number | INT | NOT NULL | Revision sequence number |
+| reviewer_comments | TEXT | NULL | Reviewer's comments |
+| action_date | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Action timestamp |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `appraisal_id, revision_number`
+- INDEX: `reviewer_id`
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+- FOREIGN KEY: `reviewer_id` → `employees(id)` ON DELETE RESTRICT
+
+**Notes:**
+- Complete history of reviewer actions
+- Unlimited revisions tracked
+- Each rejection increments revision_number
+
+---
+
+### 18. appraisal_status_history
+
+**Purpose:** Track all status changes for appraisal
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| from_status | VARCHAR(50) | NULL | Previous status |
+| to_status | VARCHAR(50) | NOT NULL | New status |
+| changed_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| changed_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Change timestamp |
+| comments | TEXT | NULL | Change comments |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `appraisal_id`
+- INDEX: `changed_at`
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+
+**Notes:**
+- Complete audit trail of workflow progression
+- Used for analytics and debugging
+
+---
+
+### 19. documents
+
+**Purpose:** Store metadata for uploaded documents
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| appraisal_id | INT UNSIGNED | NOT NULL, FK → appraisals(id) | Appraisal reference |
+| uploaded_by | INT UNSIGNED | NOT NULL | KaizenAuth user ID |
+| file_name | VARCHAR(255) | NOT NULL | Original file name |
+| stored_file_name | VARCHAR(255) | NOT NULL | Stored file name (unique) |
+| file_path | VARCHAR(500) | NOT NULL | Full file path |
+| file_type | VARCHAR(50) | NOT NULL | MIME type |
+| file_extension | VARCHAR(10) | NOT NULL | File extension |
+| file_size | INT | NOT NULL | File size in bytes |
+| uploaded_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Upload timestamp |
+| is_deleted | TINYINT(1) | DEFAULT 0 | Soft delete flag |
+| deleted_at | TIMESTAMP | NULL | Deletion time |
+| deleted_by | INT UNSIGNED | NULL | KaizenAuth user ID |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `appraisal_id`
+- INDEX: `uploaded_by`
+- INDEX: `is_deleted`
+- FOREIGN KEY: `appraisal_id` → `appraisals(id)` ON DELETE CASCADE
+
+**Constraints:**
+- CHECK: `file_size <= 10485760` (10 MB)
+- Application-level: Max 20 files per appraisal
+- Application-level: Allowed extensions only
+
+**Notes:**
+- Physical files stored outside database
+- Soft delete to preserve audit trail
+
+---
+
+### 20. notifications
+
+**Purpose:** In-app notification system
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| user_id | INT UNSIGNED | NOT NULL, FK → users(id) | Recipient user |
+| notification_type | VARCHAR(50) | NOT NULL | Notification type |
+| title | VARCHAR(255) | NOT NULL | Notification title |
+| message | TEXT | NOT NULL | Notification message |
+| link_url | VARCHAR(500) | NULL | Link to relevant page |
+| related_entity_type | VARCHAR(50) | NULL | Entity type (appraisal, goal, etc.) |
+| related_entity_id | INT UNSIGNED | NULL | Entity ID |
+| is_read | TINYINT(1) | DEFAULT 0 | Read status |
+| read_at | TIMESTAMP | NULL | Read timestamp |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Creation time |
+| expires_at | TIMESTAMP | NULL | Expiration time (auto-delete after 30 days) |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `user_id, is_read`
+- INDEX: `created_at`
+- INDEX: `expires_at`
+- FOREIGN KEY: `user_id` → `users(id)` ON DELETE CASCADE
+
+**Notification Types:**
+- goals_modified
+- appraisal_submitted_for_review
+- feedback_360_requested
+- appraisal_shared
+- appraisal_rejected
+- deadline_approaching
+- deadline_missed
+
+---
+
+### 21. audit_logs
+
+**Purpose:** System-wide audit trail
+
+| Column | Type | Constraints | Description |
+|--------|------|-------------|-------------|
+| id | INT UNSIGNED | PK, AUTO_INCREMENT | Primary key |
+| user_id | INT UNSIGNED | NULL | KaizenAuth user ID (NULL for system actions) |
+| action | VARCHAR(100) | NOT NULL | Action performed |
+| entity_type | VARCHAR(50) | NOT NULL | Entity type |
+| entity_id | INT UNSIGNED | NULL | Entity ID |
+| old_value | TEXT | NULL | Old value (JSON) |
+| new_value | TEXT | NULL | New value (JSON) |
+| ip_address | VARCHAR(45) | NULL | IP address (IPv4/IPv6) |
+| user_agent | VARCHAR(500) | NULL | Browser user agent |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Action timestamp |
+
+**Indexes:**
+- PRIMARY KEY: `id`
+- INDEX: `user_id`
+- INDEX: `entity_type, entity_id`
+- INDEX: `action`
+- INDEX: `created_at`
+
+**Notes:**
+- Retained for 7 years (compliance)
+- Never deleted
+- Used for compliance audits and security monitoring
+
+---
+
+## Relationships
+
+### One-to-One Relationships
+
+1. **users → employees**
+   - One user account maps to one employee record
+   - FK: `employees.user_id` → `users.id`
+
+### One-to-Many Relationships
+
+2. **departments → departments** (parent-child)
+   - One department can have multiple child departments
+   - FK: `departments.parent_department_id` → `departments.id`
+
+3. **employees → employees** (manager-report)
+   - One employee (manager) manages multiple employees
+   - FK: `employees.manager_id` → `employees.id`
+
+4. **employees → departments** (department head)
+   - One employee heads one department
+   - FK: `departments.department_head_id` → `employees.id`
+
+5. **departments → employees**
+   - One department has multiple employees
+   - FK: `employees.department_id` → `departments.id`
+
+6. **appraisal_cycles → appraisals**
+   - One cycle contains multiple appraisals
+   - FK: `appraisals.cycle_id` → `appraisal_cycles.id`
+
+7. **employees → appraisals** (as employee)
+   - One employee has multiple appraisals (across cycles)
+   - FK: `appraisals.employee_id` → `employees.id`
+
+8. **employees → appraisals** (as manager)
+   - One manager conducts multiple appraisals
+   - FK: `appraisals.manager_id` → `employees.id`
+
+9. **employees → appraisals** (as reviewer)
+   - One reviewer reviews multiple appraisals
+   - FK: `appraisals.reviewer_id` → `employees.id`
+
+10. **appraisals → goals**
+    - One appraisal has multiple goals
+    - FK: `goals.appraisal_id` → `appraisals.id`
+
+11. **goals → goal_ratings**
+    - One goal has multiple ratings (self, manager)
+    - FK: `goal_ratings.goal_id` → `goals.id`
+
+12. **goals → goal_audit_log**
+    - One goal has multiple audit entries
+    - FK: `goal_audit_log.goal_id` → `goals.id`
+
+13. **appraisals → employee_competencies**
+    - One appraisal has multiple competencies assigned
+    - FK: `employee_competencies.appraisal_id` → `appraisals.id`
+
+14. **competencies_master → employee_competencies**
+    - One competency from master can be assigned to multiple appraisals
+    - FK: `employee_competencies.competency_id` → `competencies_master.id`
+
+15. **employee_competencies → competency_ratings**
+    - One competency assignment has multiple ratings (self, manager)
+    - FK: `competency_ratings.employee_competency_id` → `employee_competencies.id`
+
+16. **appraisals → feedback_360**
+    - One appraisal has multiple 360 feedback entries
+    - FK: `feedback_360.appraisal_id` → `appraisals.id`
+
+17. **employees → feedback_360** (as reviewer)
+    - One employee can provide multiple 360 feedbacks
+    - FK: `feedback_360.reviewer_id` → `employees.id`
+
+18. **appraisals → appraisal_revisions**
+    - One appraisal has multiple revision entries
+    - FK: `appraisal_revisions.appraisal_id` → `appraisals.id`
+
+19. **appraisals → appraisal_status_history**
+    - One appraisal has multiple status changes
+    - FK: `appraisal_status_history.appraisal_id` → `appraisals.id`
+
+20. **appraisals → documents**
+    - One appraisal has multiple documents
+    - FK: `documents.appraisal_id` → `appraisals.id`
+
+21. **users → notifications**
+    - One user has multiple notifications
+    - FK: `notifications.user_id` → `users.id`
+
+### Many-to-Many Relationships (via Junction Tables)
+
+22. **roles ↔ permissions** (via role_permissions)
+    - One role can have multiple permissions
+    - One permission can belong to multiple roles
+    - Junction: `role_permissions`
+
+23. **users ↔ roles** (via user_roles)
+    - One user can have multiple roles
+    - One role can be assigned to multiple users
+    - Junction: `user_roles`
+
+---
+
+## Visual Diagram Description
+
+### Layout Recommendations
+
+**Top Section: User Management**
+```
+[users] ← 1:1 → [employees] → M:1 → [departments]
+   ↓                ↑                      ↑
+   M:M              ↓                      ↓
+   ↓            (self-ref)           (self-ref)
+[user_roles]    manager_id        parent_dept_id
+   ↓  ↑
+   M:M
+   ↓  ↑
+[roles] ←M:M→ [role_permissions] ←M:M→ [permissions]
+```
+
+**Middle Section: Appraisal Cycle & Configuration**
+```
+[appraisal_cycles] → 1:M → [appraisals] ← M:1 ← [employees] (as employee)
+                                ↑          ← M:1 ← [employees] (as manager)
+                                ↑          ← M:1 ← [employees] (as reviewer)
+
+[competencies_master] ───────────────────┐
+```
+
+**Lower-Left Section: Goals & Ratings**
+```
+[appraisals] → 1:M → [goals] → 1:M → [goal_ratings]
+                        ↓
+                        1:M
+                        ↓
+                   [goal_audit_log]
+```
+
+**Lower-Right Section: Competencies & Ratings**
+```
+[appraisals] → 1:M → [employee_competencies] → 1:M → [competency_ratings]
+                              ↑
+                            M:1
+                              ↓
+                   [competencies_master]
+```
+
+**Bottom Section: Feedback & Support**
+```
+[appraisals] → 1:M → [feedback_360]
+             → 1:M → [appraisal_revisions]
+             → 1:M → [appraisal_status_history]
+             → 1:M → [documents]
+
+[users] → 1:M → [notifications]
+
+[audit_logs] (standalone, references all entities)
+```
+
+---
+
+## Database Creation Order
+
+Execute schema files in this order:
+
+1. **01_core_tables.sql**
+   - users
+   - roles
+   - permissions
+   - role_permissions
+   - user_roles
+
+2. **02_master_tables.sql**
+   - departments
+   - employees
+   - competencies_master
+
+3. **03_appraisal_tables.sql**
+   - appraisal_cycles
+   - appraisals
+   - goals
+   - goal_ratings
+   - goal_audit_log
+   - employee_competencies
+   - competency_ratings
+   - feedback_360
+   - appraisal_revisions
+   - appraisal_status_history
+
+4. **04_support_tables.sql**
+   - documents
+   - notifications
+   - audit_logs
+
+5. **05_seed_data.sql**
+   - Insert default roles
+   - Insert default permissions
+   - Insert role-permission mappings
+   - Insert sample competencies
+   - Insert test departments (optional)
+
+---
+
+## Data Integrity Rules
+
+### Cascading Deletes
+
+- **users → employees**: CASCADE (employee deleted if user deleted)
+- **appraisal_cycles → appraisals**: CASCADE (appraisals deleted if cycle deleted)
+- **appraisals → goals**: CASCADE (goals deleted if appraisal deleted)
+- **appraisals → employee_competencies**: CASCADE
+- **appraisals → feedback_360**: CASCADE
+- **appraisals → documents**: CASCADE
+- **roles → role_permissions**: CASCADE
+- **users → user_roles**: CASCADE
+
+### Restricted Deletes
+
+- **departments → employees**: RESTRICT (cannot delete department with employees)
+- **employees → appraisals** (as manager/reviewer): RESTRICT (cannot delete manager/reviewer with active appraisals)
+- **competencies_master → employee_competencies**: RESTRICT (cannot delete competency in use)
+
+### Soft Deletes
+
+All master and transactional tables use soft delete:
+- `is_deleted = 1`
+- `deleted_at = <timestamp>`
+- `deleted_by = <user_id>`
+
+Application queries: `WHERE is_deleted = 0`
+
+---
+
+## Indexes Strategy
+
+### Performance Indexes
+
+- All foreign keys indexed
+- Frequent search fields (status, dates, employee_id, department_id)
+- Composite indexes where needed (e.g., `user_id, is_read` on notifications)
+
+### Unique Constraints
+
+- Natural keys (codes, email addresses)
+- Business rules (one appraisal per employee per cycle)
+
+---
+
+## Change Log
+
+### 2025-11-08
+- Initial ER diagram created
+- 21 tables defined
+- All relationships documented
+- Index strategy defined
+
+---
+
+**END OF ER DIAGRAM DOCUMENT**

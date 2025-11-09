@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acknowledge Appraisal - AMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Navigation & Sidebar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-default);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 12px;
+            border-radius: var(--radius-md);
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover { background: var(--neutral-200); }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .navbar-logo { height: 36px; width: auto; }
+
+        .navbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-default);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover { background: var(--neutral-200); }
+
+        .left-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 240px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow-y: auto;
+            padding: 16px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .left-sidebar.collapsed { transform: translateX(-240px); }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-default);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--neutral-100);
+            text-decoration: none;
+        }
+
+        .sidebar-nav-item.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-item i { width: 20px; text-align: center; }
+
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+        .main-content.expanded { margin-left: 0; }
+
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* Status Badge */
+        .status-badge {
+            background: var(--info);
+            color: var(--white);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Employee Info Banner */
+        .employee-banner {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .employee-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .employee-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+        }
+
+        .employee-meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin: -20px -20px 20px;
+            padding: 16px 20px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: 2px solid var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        .alert-success {
+            background: var(--success-light);
+            border-left: 4px solid var(--success);
+        }
+
+        /* Rating Display (Read-Only) */
+        .goal-item {
+            border: 2px solid var(--neutral-300);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            background: var(--white);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .goal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-default);
+            flex: 1;
+        }
+
+        .goal-weightage {
+            background: var(--brand-primary);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .goal-description {
+            color: var(--neutral-600);
+            font-size: 14px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .rating-comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            border-top: 1px solid var(--neutral-300);
+            padding-top: 16px;
+        }
+
+        .rating-column {
+            background: var(--neutral-100);
+            padding: 16px;
+            border-radius: var(--radius-lg);
+        }
+
+        .rating-column-header {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rating-display {
+            background: var(--white);
+            border: 2px solid var(--info);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .rating-number {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--info);
+        }
+
+        .rating-label {
+            font-size: 13px;
+            color: var(--neutral-600);
+            margin-top: 4px;
+        }
+
+        .manager-rating-display {
+            border-color: var(--brand-primary);
+        }
+
+        .manager-rating-display .rating-number {
+            color: var(--brand-primary);
+        }
+
+        .rating-comments {
+            background: var(--white);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--neutral-600);
+        }
+
+        /* 360 Feedback Section */
+        .feedback-360-item {
+            background: var(--neutral-100);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            margin-bottom: 12px;
+        }
+
+        .feedback-360-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .feedback-provider {
+            font-weight: 600;
+            color: var(--text-default);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .feedback-date {
+            font-size: 13px;
+            color: var(--neutral-600);
+        }
+
+        .feedback-comments {
+            background: var(--white);
+            padding: 12px;
+            border-radius: var(--radius-md);
+            font-size: 13px;
+            color: var(--neutral-600);
+            font-style: italic;
+        }
+
+        /* Score Summary Card - PROMINENT */
+        .score-summary {
+            background: linear-gradient(135deg, var(--success) 0%, #15803D 100%);
+            color: var(--white);
+            padding: 28px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .score-summary-header {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .score-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 16px;
+        }
+
+        .score-item {
+            text-align: center;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 20px;
+            border-radius: var(--radius-md);
+        }
+
+        .score-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .score-value {
+            font-size: 40px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .score-rating-label {
+            font-size: 13px;
+            opacity: 0.95;
+            font-weight: 600;
+        }
+
+        /* Manager Comments Section */
+        .manager-comments-section {
+            background: var(--neutral-100);
+            border-left: 4px solid var(--brand-primary);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+        }
+
+        .manager-comments-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-default);
+        }
+
+        .manager-comments-text {
+            font-size: 14px;
+            color: var(--neutral-700);
+            line-height: 1.6;
+            background: var(--white);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Reviewer Comments Section */
+        .reviewer-comments-section {
+            background: var(--success-light);
+            border-left: 4px solid var(--success);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-top: 16px;
+        }
+
+        .reviewer-comments-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-default);
+        }
+
+        .reviewer-comments-text {
+            font-size: 14px;
+            color: var(--neutral-700);
+            line-height: 1.6;
+            background: var(--white);
+            padding: 12px;
+            border-radius: var(--radius-sm);
+        }
+
+        /* Documents Section */
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 12px;
+        }
+
+        .document-item {
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius-md);
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            text-decoration: none;
+            color: var(--text-default);
+        }
+
+        .document-item:hover {
+            border-color: var(--brand-primary);
+            background: rgba(197, 58, 58, 0.05);
+        }
+
+        .document-icon {
+            font-size: 24px;
+            color: var(--brand-primary);
+        }
+
+        .document-name {
+            font-weight: 600;
+            font-size: 13px;
+            flex: 1;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #15803D;
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        .btn-lg {
+            padding: 16px 32px;
+            font-size: 18px;
+        }
+
+        /* Print Button */
+        .btn-print {
+            background: var(--neutral-600);
+            color: var(--white);
+        }
+
+        .btn-print:hover {
+            background: var(--neutral-700);
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(197, 58, 58, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        .char-counter {
+            font-size: 12px;
+            color: var(--neutral-600);
+            text-align: right;
+            margin-top: 4px;
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: var(--neutral-600);
+            margin-top: 4px;
+            font-style: italic;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            background: var(--neutral-100);
+            padding: 20px;
+            margin: 20px -20px -20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1050;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-dialog {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            max-width: 650px;
+            width: 90%;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--neutral-600);
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-md);
+        }
+
+        .modal-close:hover {
+            background: var(--neutral-200);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .left-sidebar { transform: translateX(-240px); }
+            .left-sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+            .rating-comparison { grid-template-columns: 1fr; }
+            .score-grid { grid-template-columns: 1fr; }
+        }
+
+        @media print {
+            .navbar, .left-sidebar, .breadcrumb, .btn, .form-footer, .alert { display: none !important; }
+            .main-content { margin-left: 0; margin-top: 0; }
+            .page-header { box-shadow: none; }
+            .card { box-shadow: none; border: 1px solid var(--neutral-300); }
+        }
+
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="../dashboard.php" class="navbar-brand">
+            <img src="../assets/images/kaizenflowlogo.png" alt="KaizenFlow" class="navbar-logo">
+            Appraisal Management System
+        </a>
+
+        <div class="navbar-nav">
+            <a href="../notifications/list.php" class="nav-link" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="user-dropdown">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Rajesh Kumar (Employee)</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <div class="left-sidebar" id="leftSidebar">
+        <a href="../dashboard.php" class="sidebar-nav-item">
+            <i class="fas fa-gauge"></i> Dashboard
+        </a>
+
+        <a href="../appraisals/my_appraisal.php" class="sidebar-nav-item active">
+            <i class="fas fa-chart-line"></i> My Appraisal
+        </a>
+
+        <a href="../appraisals/my_goals.php" class="sidebar-nav-item">
+            <i class="fas fa-bullseye"></i> My Goals
+        </a>
+
+        <a href="../feedback/provide.php" class="sidebar-nav-item">
+            <i class="fas fa-comments"></i> 360 Feedback
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1>
+                    <i class="fas fa-signature" style="color: var(--brand-primary);"></i>
+                    Acknowledge Appraisal
+                </h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li><a href="../dashboard.php">Dashboard</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="my_appraisal.php">My Appraisal</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li>Acknowledge Appraisal</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Employee Info Banner -->
+            <div class="employee-banner">
+                <div class="employee-avatar">RK</div>
+                <div class="employee-info">
+                    <h2>Rajesh Kumar</h2>
+                    <div class="employee-meta">
+                        <i class="fas fa-id-badge"></i> EMP-205 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-briefcase"></i> Senior Developer &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-building"></i> Engineering Department &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-calendar-alt"></i> Annual Appraisal 2025
+                    </div>
+                </div>
+                <div style="margin-left: auto;">
+                    <span class="status-badge">
+                        <i class="fas fa-share"></i> Shared - Awaiting Acknowledgment
+                    </span>
+                </div>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Final Step:</strong> Your appraisal has been reviewed and approved by all stakeholders. Please carefully review the final appraisal below. Once you acknowledge it, the appraisal cycle will be marked as complete. You may add optional comments before acknowledging.
+                </div>
+            </div>
+
+            <!-- PROMINENT Score Summary -->
+            <div class="score-summary">
+                <div class="score-summary-header">
+                    <i class="fas fa-trophy"></i>
+                    Your Performance Summary
+                </div>
+                <div style="font-size: 13px; opacity: 0.9; margin-bottom: 16px;">
+                    Annual Appraisal 2025 - Final Scores
+                </div>
+
+                <div class="score-grid">
+                    <div class="score-item">
+                        <div class="score-label">Goal Score</div>
+                        <div class="score-value">4.35</div>
+                        <div class="score-rating-label">Weighted Average</div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-label">Competency Score</div>
+                        <div class="score-value">4.25</div>
+                        <div class="score-rating-label">Simple Average</div>
+                    </div>
+
+                    <div class="score-item">
+                        <div class="score-label">Overall Rating</div>
+                        <div class="score-value">4.30</div>
+                        <div class="score-rating-label">Exceeds Expectations</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manager's Overall Comments -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-comment-dots"></i> Manager's Overall Comments</span>
+                </div>
+
+                <div class="manager-comments-section">
+                    <div class="manager-comments-header">
+                        <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                        Sanjay Mehta - Engineering Manager
+                    </div>
+                    <div class="manager-comments-text">
+                        Rajesh has had an outstanding year with consistent high performance across all key areas. His technical expertise, problem-solving skills, and leadership qualities have significantly contributed to the team's success. He successfully led the migration project that improved system performance by 40% and mentored three junior developers who all achieved their targets. I'm particularly impressed with his proactive approach to identifying and resolving issues before they become critical. Rajesh is a valuable asset to the team and I look forward to his continued growth and contribution in the coming year.
+                    </div>
+                </div>
+
+                <div class="reviewer-comments-section">
+                    <div class="reviewer-comments-header">
+                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                        Reviewer's Approval Comments - Priya Sharma (VP Engineering)
+                    </div>
+                    <div class="reviewer-comments-text">
+                        Approved after thorough review. The ratings are well-justified with specific examples and measurable outcomes. Rajesh's contributions align well with departmental goals and organizational values. This appraisal accurately reflects his exceptional performance throughout the year.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Goals Section (Read-Only) -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-bullseye"></i> Goals with Ratings</span>
+                    <span style="font-size: 14px; font-weight: 500; color: var(--neutral-600);">Your self-rating vs Manager rating</span>
+                </div>
+
+                <!-- Goal 1 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">1. Lead Database Migration Project</div>
+                        <div class="goal-weightage">30% Weight</div>
+                    </div>
+                    <div class="goal-description">
+                        Successfully migrate legacy database to new cloud-based infrastructure with zero downtime. Complete comprehensive testing and documentation by Q3 2025.
+                    </div>
+                    <div class="rating-comparison">
+                        <!-- Employee Self Rating -->
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Successfully completed migration with zero downtime. Implemented automated rollback procedures and comprehensive monitoring. Project finished 2 weeks ahead of schedule.
+                            </div>
+                        </div>
+
+                        <!-- Manager Rating -->
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">5</div>
+                                <div class="rating-label">Outstanding</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Exceptional execution of a complex project. Not only achieved zero downtime but also improved query performance by 40% and reduced database costs by 25%. The automated rollback procedures and monitoring framework are now being used as a template for other migration projects. Proactive risk management and communication throughout the project were exemplary.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goal 2 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">2. Enhance Code Quality Standards</div>
+                        <div class="goal-weightage">25% Weight</div>
+                    </div>
+                    <div class="goal-description">
+                        Establish and implement code quality standards across the team. Reduce production bugs by 30% and improve code review turnaround time.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Created comprehensive coding standards documentation. Production bugs reduced by 35%. Implemented automated code quality checks in CI/CD pipeline.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Exceeded the bug reduction target (35% vs 30% goal). The automated checks in CI/CD have significantly improved code quality before review. Code review turnaround improved from 48 hours to 24 hours on average. The standards documentation has been adopted department-wide.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goal 3 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">3. Mentor Junior Team Members</div>
+                        <div class="goal-weightage">20% Weight</div>
+                    </div>
+                    <div class="goal-description">
+                        Provide structured mentorship to 3 junior developers. Help them achieve quarterly goals and improve technical skills through regular 1-on-1s and pair programming.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Mentored 3 junior developers with weekly 1-on-1s. All three exceeded their quarterly targets. Created mentorship playbook for knowledge transfer.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Outstanding mentorship that resulted in all three mentees not just meeting but significantly exceeding their targets. Mentees consistently praised Rajesh's patience, clarity, and structured approach. The mentorship playbook is being used as a template across the organization.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goal 4 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">4. Improve System Performance</div>
+                        <div class="goal-weightage">25% Weight</div>
+                    </div>
+                    <div class="goal-description">
+                        Identify and resolve performance bottlenecks in production systems. Achieve 20% improvement in average response time and reduce server costs.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Improved average response time by 28%. Optimized database queries and implemented caching strategy. Reduced server costs by 18%.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">5</div>
+                                <div class="rating-label">Outstanding</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Far exceeded targets with 28% response time improvement (vs 20% goal) and 18% cost reduction. The caching strategy and query optimizations have become best practices for the team. Peak load handling improved by 50%, significantly enhancing user experience. This work directly contributed to improved customer satisfaction scores.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Competencies Section (Read-Only) -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-star"></i> Competencies with Ratings</span>
+                    <span style="font-size: 14px; font-weight: 500; color: var(--neutral-600);">Your self-rating vs Manager rating</span>
+                </div>
+
+                <!-- Competency 1 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">Technical Expertise</div>
+                        <div style="background: var(--info); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Technical</div>
+                    </div>
+                    <div class="goal-description">
+                        Deep knowledge of technologies, tools, and best practices. Ability to solve complex technical challenges effectively.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Successfully applied advanced database optimization techniques and cloud architecture patterns. Kept up-to-date with latest technologies and implemented several proof-of-concepts for team evaluation.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">5</div>
+                                <div class="rating-label">Outstanding</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Demonstrates exceptional technical depth and breadth. The database migration project showcased advanced expertise in distributed systems, cloud architecture, and performance optimization. Frequently sought out by other teams for technical guidance. Proactively researches and evaluates new technologies that could benefit the organization.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competency 2 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">Problem Solving</div>
+                        <div style="background: var(--info); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Technical</div>
+                    </div>
+                    <div class="goal-description">
+                        Ability to analyze complex problems, identify root causes, and develop effective solutions systematically.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Resolved several critical production issues with systematic root cause analysis. Implemented preventive measures to avoid similar issues in future.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Consistently demonstrates strong analytical and problem-solving skills. Approaches complex issues methodically with data-driven analysis. The automated rollback procedures developed for the migration project demonstrate excellent proactive problem-solving. Quick to identify patterns and prevent issues before they escalate.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competency 3 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">Leadership</div>
+                        <div style="background: var(--success); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Behavioral</div>
+                    </div>
+                    <div class="goal-description">
+                        Ability to guide, motivate, and influence others. Takes initiative and leads by example.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">3</div>
+                                <div class="rating-label">Meets Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Led the migration project successfully and mentored team members. Took ownership of critical issues and guided team through resolution.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Demonstrates strong leadership qualities that go beyond technical excellence. Successfully led a complex migration project involving multiple stakeholders. Mentees consistently praise his leadership style - patient, clear, and empowering. Takes initiative to improve team processes and standards. Ready for more formal leadership responsibilities.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competency 4 -->
+                <div class="goal-item">
+                    <div class="goal-header">
+                        <div class="goal-title">Communication</div>
+                        <div style="background: var(--success); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Behavioral</div>
+                    </div>
+                    <div class="goal-description">
+                        Effectively communicates ideas, listens actively, and presents information clearly to diverse audiences.
+                    </div>
+                    <div class="rating-comparison">
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user" style="color: var(--info);"></i>
+                                Your Self-Rating
+                            </div>
+                            <div class="rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Your Comments:</strong> Maintained clear communication throughout migration project with all stakeholders. Created comprehensive documentation that is well-received by team.
+                            </div>
+                        </div>
+
+                        <div class="rating-column">
+                            <div class="rating-column-header">
+                                <i class="fas fa-user-tie" style="color: var(--brand-primary);"></i>
+                                Manager Rating
+                            </div>
+                            <div class="rating-display manager-rating-display">
+                                <div class="rating-number">4</div>
+                                <div class="rating-label">Exceeds Expectations</div>
+                            </div>
+                            <div class="rating-comments">
+                                <strong>Manager's Comments:</strong> Excellent communicator both verbally and in writing. Project documentation is consistently clear, comprehensive, and easy to understand. Effectively presents technical concepts to non-technical stakeholders. Proactive in keeping stakeholders informed of progress, risks, and issues. Active listener who incorporates feedback constructively.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- 360 Feedback Section -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-users"></i> 360-Degree Feedback</span>
+                    <span style="font-size: 14px; font-weight: 500; color: var(--neutral-600);">Peer and stakeholder feedback</span>
+                </div>
+
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        Your manager requested 360-degree feedback from 3 colleagues. All feedback has been received and is shown below.
+                    </div>
+                </div>
+
+                <!-- Feedback from Peer 1 -->
+                <div class="feedback-360-item">
+                    <div class="feedback-360-header">
+                        <div class="feedback-provider">
+                            <i class="fas fa-user-circle"></i>
+                            Amit Sharma - Senior Developer
+                        </div>
+                        <div class="feedback-date">March 10, 2025</div>
+                    </div>
+                    <div class="feedback-comments">
+                        "Rajesh is an exceptional team member and mentor. His deep technical knowledge combined with his willingness to help others makes him invaluable to our team. During the database migration, he demonstrated excellent leadership and kept everyone informed throughout the process. His code reviews are thorough and educational - I've learned a lot from his feedback. He's always approachable and patient when explaining complex concepts."
+                    </div>
+                </div>
+
+                <!-- Feedback from Peer 2 -->
+                <div class="feedback-360-item">
+                    <div class="feedback-360-header">
+                        <div class="feedback-provider">
+                            <i class="fas fa-user-circle"></i>
+                            Neha Gupta - QA Lead
+                        </div>
+                        <div class="feedback-date">March 11, 2025</div>
+                    </div>
+                    <div class="feedback-comments">
+                        "Working with Rajesh has been a great experience. His attention to quality and testing is outstanding - the migration project had comprehensive test coverage and documentation, which made our QA process smooth. He's very responsive to bug reports and takes quality seriously. His collaborative approach and clear communication make cross-functional work efficient and productive. I particularly appreciate how he involves QA early in the design phase."
+                    </div>
+                </div>
+
+                <!-- Feedback from Peer 3 -->
+                <div class="feedback-360-item">
+                    <div class="feedback-360-header">
+                        <div class="feedback-provider">
+                            <i class="fas fa-user-circle"></i>
+                            Vikram Singh - DevOps Engineer
+                        </div>
+                        <div class="feedback-date">March 12, 2025</div>
+                    </div>
+                    <div class="feedback-comments">
+                        "Rajesh is a pleasure to work with from an operations perspective. He understands the importance of monitoring, logging, and automated deployments. The migration project included excellent operational considerations - automated rollback, comprehensive monitoring, and detailed runbooks. He's proactive about performance and reliability. His code is consistently well-structured and follows best practices, making deployments smooth and predictable."
+                    </div>
+                </div>
+            </div>
+
+            <!-- Supporting Documents -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-paperclip"></i> Supporting Documents</span>
+                    <span style="font-size: 14px; font-weight: 500; color: var(--neutral-600);">Documents you uploaded</span>
+                </div>
+
+                <div class="document-grid">
+                    <a href="#" class="document-item">
+                        <i class="fas fa-file-pdf document-icon"></i>
+                        <div class="document-name">Database Migration Report.pdf</div>
+                        <i class="fas fa-download" style="color: var(--neutral-600);"></i>
+                    </a>
+
+                    <a href="#" class="document-item">
+                        <i class="fas fa-file-excel document-icon" style="color: var(--success);"></i>
+                        <div class="document-name">Performance Metrics Q1-Q4.xlsx</div>
+                        <i class="fas fa-download" style="color: var(--neutral-600);"></i>
+                    </a>
+
+                    <a href="#" class="document-item">
+                        <i class="fas fa-file-word document-icon" style="color: var(--info);"></i>
+                        <div class="document-name">Code Quality Standards.docx</div>
+                        <i class="fas fa-download" style="color: var(--neutral-600);"></i>
+                    </a>
+
+                    <a href="#" class="document-item">
+                        <i class="fas fa-file-powerpoint document-icon" style="color: var(--error);"></i>
+                        <div class="document-name">Mentorship Program Presentation.pptx</div>
+                        <i class="fas fa-download" style="color: var(--neutral-600);"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Acknowledgment Section -->
+            <div class="card">
+                <div class="card-header">
+                    <span><i class="fas fa-signature"></i> Acknowledgment</span>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Please Note:</strong> By acknowledging this appraisal, you confirm that:
+                        <ul style="margin: 8px 0 0 20px; padding: 0;">
+                            <li>You have read and understood the complete appraisal</li>
+                            <li>You have reviewed all ratings, comments, and feedback</li>
+                            <li>The appraisal cycle will be marked as complete</li>
+                            <li>This action is final and cannot be undone</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i class="fas fa-comment"></i> Your Comments (Optional)
+                        </label>
+                        <textarea
+                            class="form-control"
+                            id="employeeComments"
+                            placeholder="Add any final thoughts, reflections, or feedback about the appraisal process (optional)..."
+                            oninput="updateCharCounter()"
+                        ></textarea>
+                        <div class="char-counter" id="charCounter">0 characters</div>
+                        <div class="help-text">
+                            <i class="fas fa-lightbulb"></i> You may use this space to share your thoughts about the appraisal, express gratitude, or highlight anything you'd like to add.
+                        </div>
+                    </div>
+
+                    <div class="form-footer">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <button type="button" class="btn btn-print" onclick="window.print()">
+                                <i class="fas fa-print"></i> Print/Download
+                            </button>
+                        </div>
+                        <div style="display: flex; gap: 12px;">
+                            <a href="my_appraisal.php" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Back
+                            </a>
+                            <button type="button" class="btn btn-success btn-lg" onclick="showAcknowledgmentModal()">
+                                <i class="fas fa-signature"></i> Acknowledge Appraisal
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Acknowledgment Confirmation Modal -->
+    <div class="modal" id="acknowledgmentModal">
+        <div class="modal-dialog">
+            <div class="modal-header" style="background: var(--success); color: var(--white);">
+                <h3 class="modal-title">
+                    <i class="fas fa-signature"></i> Acknowledge Appraisal
+                </h3>
+                <button class="modal-close" onclick="closeAcknowledgmentModal()" style="color: var(--white);">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p style="font-size: 16px; margin-bottom: 16px;">
+                    You are about to <strong>acknowledge</strong> your appraisal for <strong>Annual Appraisal 2025</strong>.
+                </p>
+
+                <div class="alert alert-success" style="margin-bottom: 16px;">
+                    <i class="fas fa-check-circle"></i>
+                    <div>
+                        <strong>What happens next?</strong>
+                        <ul style="margin: 8px 0 0 20px; padding: 0;">
+                            <li>Your appraisal cycle will be marked as <strong>complete</strong></li>
+                            <li>Manager and reviewer will be notified of your acknowledgment</li>
+                            <li>Your comments (if any) will be recorded in the appraisal</li>
+                            <li>This action is <strong>final and cannot be undone</strong></li>
+                            <li>You can still access this appraisal for reference anytime</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div style="background: var(--neutral-100); padding: 16px; border-radius: var(--radius-md); margin-bottom: 16px;">
+                    <div style="font-weight: 600; margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                        <i class="fas fa-trophy" style="color: var(--success);"></i>
+                        Your Final Performance Rating
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px;">
+                        <div style="text-align: center; background: var(--white); padding: 12px; border-radius: var(--radius-sm);">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--success);">4.35</div>
+                            <div style="font-size: 11px; color: var(--neutral-600); margin-top: 4px;">Goal Score</div>
+                        </div>
+                        <div style="text-align: center; background: var(--white); padding: 12px; border-radius: var(--radius-sm);">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--success);">4.25</div>
+                            <div style="font-size: 11px; color: var(--neutral-600); margin-top: 4px;">Competency Score</div>
+                        </div>
+                        <div style="text-align: center; background: var(--white); padding: 12px; border-radius: var(--radius-sm);">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--success);">4.30</div>
+                            <div style="font-size: 11px; color: var(--neutral-600); margin-top: 4px;">Overall Rating</div>
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 12px; font-weight: 600; color: var(--success); font-size: 16px;">
+                        Exceeds Expectations
+                    </div>
+                </div>
+
+                <p style="margin-bottom: 16px;">Please confirm that you have:</p>
+                <ul style="margin-left: 20px; margin-bottom: 20px;">
+                    <li>Reviewed all goal ratings and comments</li>
+                    <li>Reviewed all competency ratings and comments</li>
+                    <li>Read all 360-degree feedback (if applicable)</li>
+                    <li>Reviewed manager's overall comments</li>
+                    <li>Understood your final performance scores</li>
+                </ul>
+
+                <div id="modalCommentsPreview" style="display: none; background: var(--neutral-100); padding: 12px; border-radius: var(--radius-md); margin-bottom: 16px;">
+                    <strong style="font-size: 13px;">Your comments to be recorded:</strong>
+                    <div id="modalCommentsText" style="font-size: 13px; color: var(--neutral-700); margin-top: 8px; font-style: italic;"></div>
+                </div>
+
+                <p style="font-weight: 600; color: var(--text-default); font-size: 16px;">
+                    Do you want to proceed with acknowledgment?
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeAcknowledgmentModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-success btn-lg" onclick="confirmAcknowledgment()">
+                    <i class="fas fa-check"></i> Confirm Acknowledgment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function updateCharCounter() {
+            const textarea = document.getElementById('employeeComments');
+            const counter = document.getElementById('charCounter');
+            const length = textarea.value.length;
+            counter.textContent = length + ' character' + (length !== 1 ? 's' : '');
+        }
+
+        function showAcknowledgmentModal() {
+            const comments = document.getElementById('employeeComments').value.trim();
+            const modalCommentsPreview = document.getElementById('modalCommentsPreview');
+            const modalCommentsText = document.getElementById('modalCommentsText');
+
+            if (comments.length > 0) {
+                modalCommentsPreview.style.display = 'block';
+                modalCommentsText.textContent = comments;
+            } else {
+                modalCommentsPreview.style.display = 'none';
+            }
+
+            document.getElementById('acknowledgmentModal').classList.add('show');
+        }
+
+        function closeAcknowledgmentModal() {
+            document.getElementById('acknowledgmentModal').classList.remove('show');
+        }
+
+        function confirmAcknowledgment() {
+            const comments = document.getElementById('employeeComments').value.trim();
+
+            // In real implementation, this would submit via AJAX
+            console.log('Acknowledging appraisal with comments:', comments);
+
+            alert('Appraisal acknowledged successfully!\n\nYour appraisal cycle is now complete. Thank you for your participation in the performance review process. Your manager and reviewer have been notified.\n\nYou can access this appraisal anytime from your dashboard for future reference.');
+
+            closeAcknowledgmentModal();
+
+            // Redirect to dashboard or my appraisal page
+            // window.location.href = '../dashboard.php';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('acknowledgmentModal');
+            if (event.target === modal) {
+                closeAcknowledgmentModal();
+            }
+        }
+    </script>
+</body>
+</html>

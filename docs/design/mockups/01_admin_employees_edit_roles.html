@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Employee Roles - AMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+            --pending: #9CA3AF;
+            --pending-light: #F3F4F6;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Top Navigation Bar (Fixed) */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-default);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 12px;
+            border-radius: var(--radius-md);
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-200);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            height: 36px;
+            width: auto;
+        }
+
+        .navbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-default);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-200);
+        }
+
+        .user-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 240px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow-y: auto;
+            padding: 16px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .left-sidebar.collapsed {
+            transform: translateX(-240px);
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-default);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .sidebar-nav-item.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-menu-group {
+            margin-top: 16px;
+        }
+
+        .sidebar-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            color: var(--neutral-600);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu-header:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+        }
+
+        .sidebar-menu-toggle {
+            font-size: 10px;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-menu-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        .sidebar-menu-items {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            max-height: 0;
+        }
+
+        .sidebar-menu-items.expanded {
+            max-height: 500px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .col-8 { flex: 0 0 66.666%; }
+        .col-4 { flex: 0 0 33.333%; }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin: -20px -20px 20px;
+            padding: 16px 20px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: 2px solid var(--brand-primary);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        .alert-danger {
+            background: var(--error-light);
+            border-left: 4px solid var(--error);
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-success {
+            background: var(--success-light);
+            border-left: 4px solid var(--success);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--neutral-300);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--neutral-600);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: var(--text-default);
+            background: var(--neutral-100);
+        }
+
+        .tab.active {
+            color: var(--brand-primary);
+            border-bottom-color: var(--brand-primary);
+        }
+
+        /* Employee Info Banner */
+        .employee-banner {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .employee-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .employee-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+        }
+
+        .employee-meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Role Cards */
+        .role-section {
+            margin-bottom: 24px;
+        }
+
+        .role-section-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .role-card {
+            border: 2px solid var(--neutral-300);
+            border-radius: var(--radius-lg);
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: all 0.2s;
+        }
+
+        .role-card.assigned {
+            border-color: var(--brand-primary);
+            background: rgba(197, 58, 58, 0.05);
+        }
+
+        .role-card.automatic {
+            border-color: var(--neutral-400);
+            background: var(--neutral-100);
+        }
+
+        .role-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .role-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: var(--brand-primary);
+            color: var(--white);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .role-icon.automatic {
+            background: var(--neutral-600);
+        }
+
+        .role-details {
+            flex: 1;
+        }
+
+        .role-name {
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .role-description {
+            font-size: 13px;
+            color: var(--neutral-600);
+        }
+
+        .role-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-automatic {
+            background: var(--neutral-200);
+            color: var(--neutral-700);
+        }
+
+        .badge-assigned {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        /* History Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--neutral-100);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--neutral-300);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--neutral-300);
+        }
+
+        tbody tr:hover {
+            background: var(--neutral-100);
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        /* Form Footer */
+        .form-footer {
+            background: var(--neutral-100);
+            padding: 20px;
+            margin: 20px -20px -20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .left-sidebar {
+                transform: translateX(-240px);
+            }
+
+            .left-sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .row {
+                flex-direction: column;
+            }
+
+            .col-8, .col-4 {
+                flex: 0 0 100%;
+            }
+        }
+
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="../dashboard.php" class="navbar-brand">
+            <img src="../assets/images/kaizenflowlogo.png" alt="KaizenFlow" class="navbar-logo">
+            Appraisal Management System
+        </a>
+
+        <div class="navbar-nav">
+            <a href="../notifications/list.php" class="nav-link" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="user-dropdown">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Admin User</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <div class="left-sidebar" id="leftSidebar">
+        <a href="../dashboard.php" class="sidebar-nav-item">
+            <i class="fas fa-gauge"></i> Dashboard
+        </a>
+
+        <!-- Admin Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('admin')">
+                <span>Administration</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-admin">
+                <a href="../cycles/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-calendar-alt"></i> Appraisal Cycles
+                </a>
+                <a href="list.php" class="sidebar-nav-item active">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+                <a href="../departments/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-sitemap"></i> Departments
+                </a>
+                <a href="../competencies/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-star"></i> Competencies
+                </a>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('reports')">
+                <span>Reports</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-reports">
+                <a href="../reports/organization.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-bar"></i> Organization Report
+                </a>
+                <a href="../reports/rating_distribution.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-pie"></i> Rating Distribution
+                </a>
+                <a href="../reports/pending_tracker.php" class="sidebar-nav-item">
+                    <i class="fas fa-tasks"></i> Pending Tracker
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1>
+                    <i class="fas fa-user-shield" style="color: var(--brand-primary);"></i>
+                    Manage Employee Roles
+                </h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li><a href="../dashboard.php">Dashboard</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="list.php">Employees</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="view.php?id=145">Priya Sharma</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li>Roles & Permissions</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Employee Info Banner -->
+            <div class="employee-banner">
+                <div class="employee-avatar">PS</div>
+                <div class="employee-info">
+                    <h2>Priya Sharma</h2>
+                    <div class="employee-meta">
+                        <i class="fas fa-id-badge"></i> EMP-145 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-briefcase"></i> Senior Software Engineer &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-sitemap"></i> Engineering Department
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <a href="view.php?id=145" class="tab">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a href="edit_roles.php?id=145" class="tab active">
+                    <i class="fas fa-user-shield"></i> Roles & Permissions
+                </a>
+                <a href="appraisals.php?id=145" class="tab">
+                    <i class="fas fa-chart-line"></i> Appraisal History
+                </a>
+            </div>
+
+            <!-- Success Alert (shown after save) -->
+            <div class="alert alert-success d-none" id="successAlert">
+                <i class="fas fa-check-circle"></i>
+                <div>
+                    <strong>Success!</strong> Role assignments updated successfully.
+                </div>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>About Roles:</strong> Automatic roles (Employee, Manager) are system-assigned based on organizational data.
+                    Assigned roles (Admin, HR, Reviewer) are manually managed and grant additional permissions.
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-8">
+                    <form id="rolesForm" method="POST" action="edit_roles.php?id=145">
+                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                        <input type="hidden" name="employee_id" value="145">
+
+                        <!-- Automatic Roles (Read-Only) -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-robot"></i> Automatic Roles (System-Assigned)
+                            </div>
+
+                            <div class="role-section">
+                                <p style="font-size: 14px; color: var(--neutral-600); margin-bottom: 16px;">
+                                    These roles are automatically assigned based on organizational data and cannot be manually changed.
+                                </p>
+
+                                <!-- Employee Role -->
+                                <div class="role-card automatic">
+                                    <div class="role-icon automatic">
+                                        <i class="fas fa-user"></i>
+                                    </div>
+                                    <div class="role-details">
+                                        <div class="role-name">Employee</div>
+                                        <div class="role-description">
+                                            All employees - automatically assigned when record exists in employees table
+                                        </div>
+                                    </div>
+                                    <span class="role-badge badge-automatic">
+                                        <i class="fas fa-check"></i> Active
+                                    </span>
+                                </div>
+
+                                <!-- Manager Role -->
+                                <div class="role-card automatic">
+                                    <div class="role-icon automatic">
+                                        <i class="fas fa-users"></i>
+                                    </div>
+                                    <div class="role-details">
+                                        <div class="role-name">Manager</div>
+                                        <div class="role-description">
+                                            Employees with direct reports (3 team members) - automatically assigned
+                                        </div>
+                                    </div>
+                                    <span class="role-badge badge-automatic">
+                                        <i class="fas fa-check"></i> Active
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Assigned Roles (Editable) -->
+                        <div class="card">
+                            <div class="card-header">
+                                <i class="fas fa-user-tag"></i> Assigned Roles (Manual Assignment)
+                            </div>
+
+                            <div class="role-section">
+                                <p style="font-size: 14px; color: var(--neutral-600); margin-bottom: 16px;">
+                                    These roles are manually assigned to grant additional administrative permissions.
+                                </p>
+
+                                <!-- Admin Role -->
+                                <div class="role-card">
+                                    <input type="checkbox" name="roles[]" value="admin" id="role_admin" class="role-checkbox">
+                                    <label for="role_admin" style="cursor: pointer; flex: 1; display: flex; align-items: center; gap: 16px; margin: 0;">
+                                        <div class="role-icon">
+                                            <i class="fas fa-user-shield"></i>
+                                        </div>
+                                        <div class="role-details">
+                                            <div class="role-name">Administrator</div>
+                                            <div class="role-description">
+                                                Full system administration - manage cycles, employees, departments, competencies, roles, and permissions
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+
+                                <!-- HR Role -->
+                                <div class="role-card assigned">
+                                    <input type="checkbox" name="roles[]" value="hr" id="role_hr" class="role-checkbox" checked>
+                                    <label for="role_hr" style="cursor: pointer; flex: 1; display: flex; align-items: center; gap: 16px; margin: 0;">
+                                        <div class="role-icon">
+                                            <i class="fas fa-user-tie"></i>
+                                        </div>
+                                        <div class="role-details">
+                                            <div class="role-name">HR Team Member</div>
+                                            <div class="role-description">
+                                                HR-specific functions - manage cycles, view organization reports, export data, import employees
+                                            </div>
+                                        </div>
+                                    </label>
+                                    <span class="role-badge badge-assigned">
+                                        <i class="fas fa-check"></i> Assigned
+                                    </span>
+                                </div>
+
+                                <!-- Reviewer Role -->
+                                <div class="role-card">
+                                    <input type="checkbox" name="roles[]" value="reviewer" id="role_reviewer" class="role-checkbox">
+                                    <label for="role_reviewer" style="cursor: pointer; flex: 1; display: flex; align-items: center; gap: 16px; margin: 0;">
+                                        <div class="role-icon">
+                                            <i class="fas fa-clipboard-check"></i>
+                                        </div>
+                                        <div class="role-details">
+                                            <div class="role-name">Appraisal Reviewer</div>
+                                            <div class="role-description">
+                                                Designated appraisal reviewers - review, approve, or reject appraisals with comments
+                                            </div>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="form-footer">
+                                <div style="font-size: 14px; color: var(--neutral-600);">
+                                    <i class="fas fa-info-circle"></i>
+                                    Changes will take effect immediately after saving
+                                </div>
+                                <div style="display: flex; gap: 12px;">
+                                    <a href="view.php?id=145" class="btn btn-secondary">
+                                        <i class="fas fa-times"></i> Cancel
+                                    </a>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Save Role Assignments
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- Role Assignment History -->
+                    <div class="card">
+                        <div class="card-header">
+                            <i class="fas fa-history"></i> Role Assignment History
+                        </div>
+
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Role</th>
+                                    <th>Action</th>
+                                    <th>Assigned By</th>
+                                    <th>Date</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>HR</strong></td>
+                                    <td><span style="color: var(--success);"><i class="fas fa-plus-circle"></i> Assigned</span></td>
+                                    <td>Admin User</td>
+                                    <td>Nov 1, 2025</td>
+                                    <td>Joining HR team for appraisal cycle management</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Reviewer</strong></td>
+                                    <td><span style="color: var(--error);"><i class="fas fa-minus-circle"></i> Removed</span></td>
+                                    <td>Admin User</td>
+                                    <td>Sep 15, 2025</td>
+                                    <td>Role no longer required</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Reviewer</strong></td>
+                                    <td><span style="color: var(--success);"><i class="fas fa-plus-circle"></i> Assigned</span></td>
+                                    <td>Admin User</td>
+                                    <td>Apr 10, 2025</td>
+                                    <td>Senior team member - designated as reviewer</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="col-4">
+                    <div class="card" style="background: var(--info-light); border-left: 4px solid var(--info);">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-question-circle"></i> Role Types
+                        </div>
+                        <div style="font-size: 14px;">
+                            <strong>Automatic Roles:</strong>
+                            <ul style="margin: 8px 0 12px 0; padding-left: 20px; font-size: 13px;">
+                                <li>Employee: Auto-assigned to all</li>
+                                <li>Manager: Auto-assigned if has direct reports</li>
+                            </ul>
+                            <strong>Assigned Roles:</strong>
+                            <ul style="margin: 8px 0; padding-left: 20px; font-size: 13px;">
+                                <li>Admin: Full system access</li>
+                                <li>HR: Cycle and employee management</li>
+                                <li>Reviewer: Appraisal review and approval</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 16px; background: var(--warning-light); border-left: 4px solid var(--warning);">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-exclamation-triangle"></i> Important Notes
+                        </div>
+                        <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+                            <li style="margin-bottom: 8px;">Role changes take effect immediately</li>
+                            <li style="margin-bottom: 8px;">User's permission cache will be cleared</li>
+                            <li>All role changes are logged and auditable</li>
+                        </ul>
+                    </div>
+
+                    <div class="card" style="margin-top: 16px;">
+                        <div style="font-weight: 600; margin-bottom: 12px;">
+                            <i class="fas fa-link"></i> Related Actions
+                        </div>
+                        <div style="display: flex; flex-direction: column; gap: 8px;">
+                            <a href="edit_permissions.php?id=145" class="btn btn-secondary" style="justify-content: center;">
+                                <i class="fas fa-key"></i> Manage Permission Overrides
+                            </a>
+                            <a href="view.php?id=145" class="btn btn-secondary" style="justify-content: center;">
+                                <i class="fas fa-user"></i> Back to Employee Profile
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleMenu(menuId) {
+            const menu = document.getElementById('menu-' + menuId);
+            const toggle = event.currentTarget.querySelector('.sidebar-menu-toggle');
+            menu.classList.toggle('expanded');
+            toggle.classList.toggle('expanded');
+        }
+
+        // Update role card styling on checkbox change
+        document.addEventListener('DOMContentLoaded', function() {
+            const checkboxes = document.querySelectorAll('.role-checkbox');
+
+            checkboxes.forEach(checkbox => {
+                checkbox.addEventListener('change', function() {
+                    const roleCard = this.closest('.role-card');
+                    const badge = roleCard.querySelector('.role-badge');
+
+                    if (this.checked) {
+                        roleCard.classList.add('assigned');
+                        if (badge) {
+                            badge.remove();
+                        }
+                        const newBadge = document.createElement('span');
+                        newBadge.className = 'role-badge badge-assigned';
+                        newBadge.innerHTML = '<i class="fas fa-check"></i> Assigned';
+                        roleCard.appendChild(newBadge);
+                    } else {
+                        roleCard.classList.remove('assigned');
+                        if (badge) {
+                            badge.remove();
+                        }
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

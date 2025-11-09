@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provide 360 Feedback - AMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --kaizen-red: #C53A3A;
+            --kaizen-dark: #2C3E50;
+            --sidebar-width: 240px;
+            --navbar-height: 60px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f6fa;
+        }
+
+        /* Top Navbar */
+        .top-navbar {
+            background: linear-gradient(135deg, var(--kaizen-red) 0%, #a32929 100%);
+            color: white;
+            height: var(--navbar-height);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .navbar-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: var(--navbar-height);
+            width: var(--sidebar-width);
+            height: calc(100vh - var(--navbar-height));
+            background-color: #2C3E50;
+            color: white;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu li a:hover,
+        .sidebar-menu li a.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: var(--kaizen-red);
+        }
+
+        .sidebar-menu li a i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--navbar-height);
+            padding: 30px;
+            min-height: calc(100vh - var(--navbar-height));
+        }
+
+        /* Page Header */
+        .page-header {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            color: var(--kaizen-dark);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .breadcrumb {
+            background: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .breadcrumb-item a {
+            color: var(--kaizen-red);
+            text-decoration: none;
+        }
+
+        /* Employee Info Banner */
+        .employee-info-banner {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .employee-info-banner h4 {
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .employee-info-banner .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .employee-info-banner .info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .employee-info-banner .info-item i {
+            opacity: 0.8;
+        }
+
+        /* Content Card */
+        .content-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .content-card h5 {
+            color: var(--kaizen-dark);
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Alert Boxes */
+        .alert-info-custom {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .alert-warning-custom {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .progress-indicator .progress-text {
+            font-weight: 600;
+            color: var(--kaizen-dark);
+        }
+
+        .progress-indicator .progress-bar-custom {
+            flex: 1;
+            margin: 0 20px;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-indicator .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--kaizen-red), #ff6b6b);
+            transition: width 0.3s ease;
+        }
+
+        /* Goal/Competency Card */
+        .rating-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .rating-item:hover {
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .rating-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .rating-item-title {
+            flex: 1;
+        }
+
+        .rating-item-title h6 {
+            color: var(--kaizen-dark);
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .rating-item-title p {
+            color: #6c757d;
+            margin-bottom: 0;
+            font-size: 0.9rem;
+        }
+
+        .weightage-badge {
+            background: var(--kaizen-red);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        /* Rating Scale */
+        .rating-scale {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .rating-option {
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+
+        .rating-option label {
+            display: block;
+            padding: 12px;
+            text-align: center;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .rating-option input[type="radio"]:checked + label {
+            background: var(--kaizen-red);
+            color: white;
+            border-color: var(--kaizen-red);
+            transform: scale(1.05);
+            font-weight: 600;
+        }
+
+        .rating-option label:hover {
+            border-color: var(--kaizen-red);
+        }
+
+        .rating-option label .rating-number {
+            font-size: 1.5rem;
+            font-weight: bold;
+            display: block;
+        }
+
+        .rating-option label .rating-label {
+            font-size: 0.75rem;
+            display: block;
+            margin-top: 5px;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            margin-top: 15px;
+        }
+
+        .comments-section label {
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .comments-section textarea {
+            width: 100%;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            padding: 10px;
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .comments-section textarea:focus {
+            outline: none;
+            border-color: var(--kaizen-red);
+            box-shadow: 0 0 0 0.2rem rgba(197, 58, 58, 0.25);
+        }
+
+        .char-counter {
+            font-size: 0.85rem;
+            color: #6c757d;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .char-counter.error {
+            color: #dc3545;
+        }
+
+        /* Validation Messages */
+        .validation-error {
+            color: #dc3545;
+            font-size: 0.875rem;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .validation-error.show {
+            display: block;
+        }
+
+        /* Buttons */
+        .btn-kaizen {
+            background-color: var(--kaizen-red);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-kaizen:hover {
+            background-color: #a32929;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(197, 58, 58, 0.3);
+        }
+
+        .btn-outline-kaizen {
+            border: 2px solid var(--kaizen-red);
+            color: var(--kaizen-red);
+            background: white;
+            padding: 10px 25px;
+            border-radius: 6px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-kaizen:hover {
+            background-color: var(--kaizen-red);
+            color: white;
+        }
+
+        /* Read-Only Badge */
+        .readonly-badge {
+            background: #6c757d;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .employee-info-banner .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .rating-scale {
+                flex-direction: column;
+            }
+
+            .rating-option {
+                min-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navbar -->
+    <nav class="top-navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-chart-line"></i>
+            <span>KaizenFlow AMS</span>
+        </div>
+        <div class="navbar-user">
+            <span><i class="fas fa-user-circle"></i> Priya Sharma</span>
+            <a href="#" class="text-white"><i class="fas fa-sign-out-alt"></i></a>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+        <ul class="sidebar-menu">
+            <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+            <li><a href="#"><i class="fas fa-star"></i> My Appraisals</a></li>
+            <li><a href="#" class="active"><i class="fas fa-comments"></i> 360 Feedback</a></li>
+            <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+            <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+        </ul>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Page Header -->
+        <div class="page-header">
+            <h1><i class="fas fa-user-friends"></i> Provide 360-Degree Feedback</h1>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                    <li class="breadcrumb-item"><a href="#">360 Feedback</a></li>
+                    <li class="breadcrumb-item active">Provide Feedback</li>
+                </ol>
+            </nav>
+        </div>
+
+        <!-- Employee Info Banner -->
+        <div class="employee-info-banner">
+            <h4><i class="fas fa-user"></i> Colleague Information</h4>
+            <div class="info-grid">
+                <div class="info-item">
+                    <i class="fas fa-id-badge"></i>
+                    <span><strong>Name:</strong> Rajesh Kumar</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-hashtag"></i>
+                    <span><strong>Employee ID:</strong> EMP-2024-042</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-briefcase"></i>
+                    <span><strong>Designation:</strong> Senior Software Engineer</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-building"></i>
+                    <span><strong>Department:</strong> Engineering</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span><strong>Appraisal Cycle:</strong> Annual 2024</span>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-user-tie"></i>
+                    <span><strong>Requested By:</strong> Amit Patel (Manager)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Alert -->
+        <div class="alert-info-custom">
+            <i class="fas fa-info-circle"></i>
+            <strong>About This Feedback:</strong> You have been requested to provide feedback on your colleague's performance. Your feedback will be shared with the employee and their manager. Please provide honest and constructive feedback based on your professional interactions. <strong>This feedback is NOT anonymous</strong> - your name will be visible.
+        </div>
+
+        <!-- Progress Indicator -->
+        <div class="progress-indicator">
+            <span class="progress-text">Completion: <span id="completionPercent">0%</span></span>
+            <div class="progress-bar-custom">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <span class="badge bg-secondary" id="completedCount">0 / 8 Completed</span>
+        </div>
+
+        <!-- Goals Section -->
+        <div class="content-card">
+            <h5>
+                <i class="fas fa-bullseye"></i>
+                Rate Goals
+                <span class="readonly-badge ms-2">Goals are set by manager</span>
+            </h5>
+
+            <div class="alert-warning-custom">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Note:</strong> Comments for goal ratings are optional but encouraged. Your insights help provide a comprehensive view of the employee's performance.
+            </div>
+
+            <!-- Goal 1 -->
+            <div class="rating-item">
+                <div class="rating-item-header">
+                    <div class="rating-item-title">
+                        <h6>1. Implement Microservices Architecture</h6>
+                        <p>Lead the migration of monolithic application to microservices architecture with complete documentation and team training.</p>
+                    </div>
+                    <span class="weightage-badge">30%</span>
+                </div>
+
+                <label class="form-label fw-bold">Your Rating</label>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" name="goal_1_rating" id="goal_1_rating_1" value="1" onchange="updateProgress()">
+                        <label for="goal_1_rating_1">
+                            <span class="rating-number">1</span>
+                            <span class="rating-label">Poor</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_1_rating" id="goal_1_rating_2" value="2" onchange="updateProgress()">
+                        <label for="goal_1_rating_2">
+                            <span class="rating-number">2</span>
+                            <span class="rating-label">Below</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_1_rating" id="goal_1_rating_3" value="3" onchange="updateProgress()">
+                        <label for="goal_1_rating_3">
+                            <span class="rating-number">3</span>
+                            <span class="rating-label">Meets</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_1_rating" id="goal_1_rating_4" value="4" onchange="updateProgress()">
+                        <label for="goal_1_rating_4">
+                            <span class="rating-number">4</span>
+                            <span class="rating-label">Exceeds</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_1_rating" id="goal_1_rating_5" value="5" onchange="updateProgress()">
+                        <label for="goal_1_rating_5">
+                            <span class="rating-number">5</span>
+                            <span class="rating-label">Outstanding</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <label>Comments <span class="text-muted">(Optional)</span></label>
+                    <textarea class="form-control" name="goal_1_comments" placeholder="Share your observations about this goal..."></textarea>
+                </div>
+            </div>
+
+            <!-- Goal 2 -->
+            <div class="rating-item">
+                <div class="rating-item-header">
+                    <div class="rating-item-title">
+                        <h6>2. Improve Code Quality Metrics</h6>
+                        <p>Reduce bug density by 40% through code reviews, unit testing, and implementing static analysis tools.</p>
+                    </div>
+                    <span class="weightage-badge">25%</span>
+                </div>
+
+                <label class="form-label fw-bold">Your Rating</label>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" name="goal_2_rating" id="goal_2_rating_1" value="1" onchange="updateProgress()">
+                        <label for="goal_2_rating_1">
+                            <span class="rating-number">1</span>
+                            <span class="rating-label">Poor</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_2_rating" id="goal_2_rating_2" value="2" onchange="updateProgress()">
+                        <label for="goal_2_rating_2">
+                            <span class="rating-number">2</span>
+                            <span class="rating-label">Below</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_2_rating" id="goal_2_rating_3" value="3" onchange="updateProgress()">
+                        <label for="goal_2_rating_3">
+                            <span class="rating-number">3</span>
+                            <span class="rating-label">Meets</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_2_rating" id="goal_2_rating_4" value="4" onchange="updateProgress()">
+                        <label for="goal_2_rating_4">
+                            <span class="rating-number">4</span>
+                            <span class="rating-label">Exceeds</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="goal_2_rating" id="goal_2_rating_5" value="5" onchange="updateProgress()">
+                        <label for="goal_2_rating_5">
+                            <span class="rating-number">5</span>
+                            <span class="rating-label">Outstanding</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <label>Comments <span class="text-muted">(Optional)</span></label>
+                    <textarea class="form-control" name="goal_2_comments" placeholder="Share your observations about this goal..."></textarea>
+                </div>
+            </div>
+
+            <!-- Note: In real implementation, all goals would be dynamically loaded -->
+        </div>
+
+        <!-- Competencies Section -->
+        <div class="content-card">
+            <h5>
+                <i class="fas fa-award"></i>
+                Rate Competencies
+                <span class="readonly-badge ms-2">Competencies selected by manager</span>
+            </h5>
+
+            <div class="alert-warning-custom">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Important:</strong> Comments are MANDATORY for all competency ratings (minimum 10 characters). This helps provide specific examples and context for your ratings.
+            </div>
+
+            <!-- Competency 1 -->
+            <div class="rating-item">
+                <div class="rating-item-header">
+                    <div class="rating-item-title">
+                        <h6>1. Technical Expertise</h6>
+                        <p>Demonstrates deep technical knowledge and applies it effectively to solve complex problems.</p>
+                    </div>
+                    <span class="badge bg-info">Technical</span>
+                </div>
+
+                <label class="form-label fw-bold">Your Rating</label>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" name="comp_1_rating" id="comp_1_rating_1" value="1" onchange="updateProgress()">
+                        <label for="comp_1_rating_1">
+                            <span class="rating-number">1</span>
+                            <span class="rating-label">Poor</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_1_rating" id="comp_1_rating_2" value="2" onchange="updateProgress()">
+                        <label for="comp_1_rating_2">
+                            <span class="rating-number">2</span>
+                            <span class="rating-label">Below</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_1_rating" id="comp_1_rating_3" value="3" onchange="updateProgress()">
+                        <label for="comp_1_rating_3">
+                            <span class="rating-number">3</span>
+                            <span class="rating-label">Meets</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_1_rating" id="comp_1_rating_4" value="4" onchange="updateProgress()">
+                        <label for="comp_1_rating_4">
+                            <span class="rating-number">4</span>
+                            <span class="rating-label">Exceeds</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_1_rating" id="comp_1_rating_5" value="5" onchange="updateProgress()">
+                        <label for="comp_1_rating_5">
+                            <span class="rating-number">5</span>
+                            <span class="rating-label">Outstanding</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <label>Comments <span class="text-danger">*</span></label>
+                    <textarea
+                        class="form-control"
+                        name="comp_1_comments"
+                        id="comp_1_comments"
+                        placeholder="Provide specific examples and observations (minimum 10 characters)..."
+                        oninput="validateCompetencyComment(this, 'comp_1_error', 'comp_1_counter')"></textarea>
+                    <div class="char-counter" id="comp_1_counter">0 characters</div>
+                    <div class="validation-error" id="comp_1_error">Comments must be at least 10 characters</div>
+                </div>
+            </div>
+
+            <!-- Competency 2 -->
+            <div class="rating-item">
+                <div class="rating-item-header">
+                    <div class="rating-item-title">
+                        <h6>2. Collaboration & Teamwork</h6>
+                        <p>Works effectively with team members, shares knowledge, and contributes to team success.</p>
+                    </div>
+                    <span class="badge bg-success">Behavioral</span>
+                </div>
+
+                <label class="form-label fw-bold">Your Rating</label>
+                <div class="rating-scale">
+                    <div class="rating-option">
+                        <input type="radio" name="comp_2_rating" id="comp_2_rating_1" value="1" onchange="updateProgress()">
+                        <label for="comp_2_rating_1">
+                            <span class="rating-number">1</span>
+                            <span class="rating-label">Poor</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_2_rating" id="comp_2_rating_2" value="2" onchange="updateProgress()">
+                        <label for="comp_2_rating_2">
+                            <span class="rating-number">2</span>
+                            <span class="rating-label">Below</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_2_rating" id="comp_2_rating_3" value="3" onchange="updateProgress()">
+                        <label for="comp_2_rating_3">
+                            <span class="rating-number">3</span>
+                            <span class="rating-label">Meets</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_2_rating" id="comp_2_rating_4" value="4" onchange="updateProgress()">
+                        <label for="comp_2_rating_4">
+                            <span class="rating-number">4</span>
+                            <span class="rating-label">Exceeds</span>
+                        </label>
+                    </div>
+                    <div class="rating-option">
+                        <input type="radio" name="comp_2_rating" id="comp_2_rating_5" value="5" onchange="updateProgress()">
+                        <label for="comp_2_rating_5">
+                            <span class="rating-number">5</span>
+                            <span class="rating-label">Outstanding</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="comments-section">
+                    <label>Comments <span class="text-danger">*</span></label>
+                    <textarea
+                        class="form-control"
+                        name="comp_2_comments"
+                        id="comp_2_comments"
+                        placeholder="Provide specific examples and observations (minimum 10 characters)..."
+                        oninput="validateCompetencyComment(this, 'comp_2_error', 'comp_2_counter')"></textarea>
+                    <div class="char-counter" id="comp_2_counter">0 characters</div>
+                    <div class="validation-error" id="comp_2_error">Comments must be at least 10 characters</div>
+                </div>
+            </div>
+
+            <!-- Note: In real implementation, all competencies would be dynamically loaded -->
+        </div>
+
+        <!-- Overall Comments Section -->
+        <div class="content-card">
+            <h5><i class="fas fa-comment-dots"></i> Overall Feedback <span class="text-muted">(Optional)</span></h5>
+
+            <div class="alert-info-custom">
+                <i class="fas fa-info-circle"></i>
+                Use this section to provide any additional feedback, overall observations, or suggestions for the employee's professional development.
+            </div>
+
+            <textarea
+                class="form-control"
+                name="overall_comments"
+                rows="6"
+                placeholder="Share your overall observations about your colleague's performance, strengths, and areas for development..."></textarea>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <a href="#" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Pending Feedbacks
+                </a>
+                <div>
+                    <button type="button" class="btn btn-outline-kaizen me-2" onclick="saveDraft()">
+                        <i class="fas fa-save"></i> Save as Draft
+                    </button>
+                    <button type="button" class="btn btn-kaizen" onclick="submitFeedback()">
+                        <i class="fas fa-paper-plane"></i> Submit Feedback
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="submitModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header" style="background-color: var(--kaizen-red); color: white;">
+                    <h5 class="modal-title"><i class="fas fa-paper-plane"></i> Submit 360-Degree Feedback</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>You are about to submit your 360-degree feedback for <strong>Rajesh Kumar</strong>.</p>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <strong>Important:</strong> Once submitted, this feedback cannot be edited. Your name will be visible to the employee and their manager along with your feedback.
+                    </div>
+                    <p>Please confirm that:</p>
+                    <ul>
+                        <li>All ratings are accurate and fair</li>
+                        <li>All mandatory comments are provided</li>
+                        <li>Your feedback is constructive and professional</li>
+                    </ul>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        <i class="fas fa-times"></i> Review Again
+                    </button>
+                    <button type="button" class="btn btn-kaizen" onclick="confirmSubmit()">
+                        <i class="fas fa-check"></i> Confirm & Submit
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Configuration
+        const TOTAL_ITEMS = 4; // 2 goals + 2 competencies (in real app, this would be dynamic)
+
+        // Validate competency comment
+        function validateCompetencyComment(textarea, errorId, counterId) {
+            const value = textarea.value.trim();
+            const length = value.length;
+            const counter = document.getElementById(counterId);
+            const error = document.getElementById(errorId);
+
+            counter.textContent = length + ' characters';
+
+            if (length < 10 && length > 0) {
+                counter.classList.add('error');
+                error.classList.add('show');
+                return false;
+            } else {
+                counter.classList.remove('error');
+                error.classList.remove('show');
+                return true;
+            }
+        }
+
+        // Update progress
+        function updateProgress() {
+            let completed = 0;
+
+            // Count rated goals
+            if (document.querySelector('input[name="goal_1_rating"]:checked')) completed++;
+            if (document.querySelector('input[name="goal_2_rating"]:checked')) completed++;
+
+            // Count rated competencies
+            if (document.querySelector('input[name="comp_1_rating"]:checked')) completed++;
+            if (document.querySelector('input[name="comp_2_rating"]:checked')) completed++;
+
+            // Update UI
+            const percent = Math.round((completed / TOTAL_ITEMS) * 100);
+            document.getElementById('completionPercent').textContent = percent + '%';
+            document.getElementById('progressFill').style.width = percent + '%';
+            document.getElementById('completedCount').textContent = completed + ' / ' + TOTAL_ITEMS + ' Completed';
+        }
+
+        // Save as draft
+        function saveDraft() {
+            // In real implementation, this would make an AJAX call to save draft
+            console.log('Saving draft...');
+            alert('Your feedback has been saved as draft. You can complete it later from your pending feedbacks list.');
+        }
+
+        // Submit feedback
+        function submitFeedback() {
+            // Validation
+            let errors = [];
+
+            // Check all goals are rated
+            if (!document.querySelector('input[name="goal_1_rating"]:checked')) {
+                errors.push('Please rate Goal 1');
+            }
+            if (!document.querySelector('input[name="goal_2_rating"]:checked')) {
+                errors.push('Please rate Goal 2');
+            }
+
+            // Check all competencies are rated
+            if (!document.querySelector('input[name="comp_1_rating"]:checked')) {
+                errors.push('Please rate Competency 1');
+            }
+            if (!document.querySelector('input[name="comp_2_rating"]:checked')) {
+                errors.push('Please rate Competency 2');
+            }
+
+            // Check competency comments (mandatory)
+            const comp1Comments = document.getElementById('comp_1_comments').value.trim();
+            const comp2Comments = document.getElementById('comp_2_comments').value.trim();
+
+            if (comp1Comments.length < 10) {
+                errors.push('Competency 1 comments must be at least 10 characters');
+            }
+            if (comp2Comments.length < 10) {
+                errors.push('Competency 2 comments must be at least 10 characters');
+            }
+
+            // Show errors if any
+            if (errors.length > 0) {
+                alert('Please complete all required fields:\n\n' + errors.join('\n'));
+                return;
+            }
+
+            // Show confirmation modal
+            const modal = new bootstrap.Modal(document.getElementById('submitModal'));
+            modal.show();
+        }
+
+        // Confirm and submit
+        function confirmSubmit() {
+            // In real implementation, this would make an AJAX call to submit feedback
+            console.log('Submitting feedback...');
+
+            // Simulate success
+            alert('Your 360-degree feedback has been submitted successfully!\n\nThank you for providing valuable feedback.');
+
+            // Close modal
+            bootstrap.Modal.getInstance(document.getElementById('submitModal')).hide();
+
+            // Redirect to pending feedbacks list (in real app)
+            // window.location.href = 'feedback_360_list.php';
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>

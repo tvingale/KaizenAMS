@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sidebar Navigation Reference - AMS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --kaizen-red: #C53A3A;
+            --kaizen-dark: #2C3E50;
+            --sidebar-width: 240px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f6fa;
+            padding: 30px;
+        }
+
+        .page-header {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            color: var(--kaizen-dark);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #6c757d;
+            margin: 0;
+        }
+
+        .scenarios-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .scenario-header {
+            background: linear-gradient(135deg, var(--kaizen-red) 0%, #a32929 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .scenario-header h3 {
+            margin: 0 0 5px 0;
+            font-size: 1.3rem;
+        }
+
+        .scenario-header .role-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .scenario-header .user-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+            margin-top: 8px;
+        }
+
+        .sidebar-mock {
+            background-color: #2C3E50;
+            color: white;
+            min-height: 500px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: #ecf0f1;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            position: relative;
+        }
+
+        .sidebar-menu li a:hover {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: var(--kaizen-red);
+        }
+
+        .sidebar-menu li a.active {
+            background-color: rgba(255,255,255,0.15);
+            border-left-color: var(--kaizen-red);
+            font-weight: 600;
+        }
+
+        .sidebar-menu li a i {
+            width: 20px;
+            margin-right: 10px;
+        }
+
+        .sidebar-menu li a.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .sidebar-section-header {
+            padding: 15px 20px 8px 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #95a5a6;
+            font-weight: 600;
+        }
+
+        .menu-badge {
+            background: var(--kaizen-red);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+
+        .legend {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .legend h3 {
+            color: var(--kaizen-dark);
+            margin-bottom: 15px;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            font-size: 1.2rem;
+        }
+
+        .legend-icon.active {
+            background: rgba(197, 58, 58, 0.1);
+            color: var(--kaizen-red);
+        }
+
+        .legend-icon.disabled {
+            background: #f0f0f0;
+            color: #ccc;
+        }
+
+        .legend-icon.badge {
+            background: rgba(197, 58, 58, 0.1);
+            color: var(--kaizen-red);
+        }
+
+        .notes {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            border-radius: 6px;
+            margin-bottom: 30px;
+        }
+
+        .notes h4 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .notes ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+
+        .notes li {
+            margin-bottom: 8px;
+            color: #856404;
+        }
+
+        @media (max-width: 768px) {
+            .scenarios-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1><i class="fas fa-bars"></i> Sidebar Navigation Reference</h1>
+        <p>Visual guide showing how sidebar navigation adapts to different user roles and permissions</p>
+    </div>
+
+    <!-- Legend -->
+    <div class="legend">
+        <h3><i class="fas fa-info-circle"></i> Legend</h3>
+        <div class="legend-items">
+            <div class="legend-item">
+                <div class="legend-icon active">
+                    <i class="fas fa-check"></i>
+                </div>
+                <div>
+                    <strong>Active Menu Item</strong><br>
+                    <small>Current page (highlighted)</small>
+                </div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon disabled">
+                    <i class="fas fa-times"></i>
+                </div>
+                <div>
+                    <strong>Hidden/Disabled</strong><br>
+                    <small>No permission to access</small>
+                </div>
+            </div>
+            <div class="legend-item">
+                <div class="legend-icon badge">
+                    <i class="fas fa-bell"></i>
+                </div>
+                <div>
+                    <strong>Notification Badge</strong><br>
+                    <small>Pending actions count</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Important Notes -->
+    <div class="notes">
+        <h4><i class="fas fa-exclamation-triangle"></i> Important Notes</h4>
+        <ul>
+            <li><strong>Role-Based Visibility:</strong> Menu items show/hide based on user's role and permissions</li>
+            <li><strong>Automatic Roles:</strong> Employee and Manager roles are automatic (derived from data)</li>
+            <li><strong>Assigned Roles:</strong> Admin, HR, and Reviewer roles are manually assigned</li>
+            <li><strong>Permission Overrides:</strong> Individual permissions can be granted/revoked on top of role defaults</li>
+            <li><strong>Badge Notifications:</strong> Red badges show count of pending actions (reviews, acknowledgments, etc.)</li>
+        </ul>
+    </div>
+
+    <!-- Scenarios -->
+    <div class="scenarios-container">
+        <!-- Scenario 1: Employee (Basic) -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <h3>Scenario 1</h3>
+                <div class="role-badge">Employee Role</div>
+                <div class="user-info">Rajesh Kumar<br>Senior Software Engineer</div>
+            </div>
+            <div class="sidebar-mock">
+                <ul class="sidebar-menu">
+                    <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+                    <li><a href="#" class="active"><i class="fas fa-star"></i> My Appraisals</a></li>
+                    <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+                    <li><a href="#"><i class="fas fa-comments"></i> 360 Feedback <span class="menu-badge">2</span></a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> My Performance</a></li>
+
+                    <div class="sidebar-section-header">Personal</div>
+                    <li><a href="#"><i class="fas fa-user"></i> My Profile</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Notifications <span class="menu-badge">5</span></a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+
+                    <div class="sidebar-section-header">Help</div>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Scenario 2: Manager -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <h3>Scenario 2</h3>
+                <div class="role-badge">Employee + Manager</div>
+                <div class="user-info">Amit Patel<br>Engineering Manager (5 reports)</div>
+            </div>
+            <div class="sidebar-mock">
+                <ul class="sidebar-menu">
+                    <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+
+                    <div class="sidebar-section-header">My Work</div>
+                    <li><a href="#"><i class="fas fa-star"></i> My Appraisals</a></li>
+                    <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> My Performance</a></li>
+
+                    <div class="sidebar-section-header">Team Management</div>
+                    <li><a href="#" class="active"><i class="fas fa-users"></i> Team Appraisals <span class="menu-badge">3</span></a></li>
+                    <li><a href="#"><i class="fas fa-clipboard-list"></i> Set Team Goals</a></li>
+                    <li><a href="#"><i class="fas fa-user-friends"></i> Request 360 Feedback</a></li>
+                    <li><a href="#"><i class="fas fa-chart-bar"></i> Team Performance</a></li>
+
+                    <div class="sidebar-section-header">Personal</div>
+                    <li><a href="#"><i class="fas fa-comments"></i> 360 Feedback <span class="menu-badge">1</span></a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> My Profile</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Notifications <span class="menu-badge">8</span></a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+
+                    <div class="sidebar-section-header">Help</div>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Scenario 3: Reviewer -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <h3>Scenario 3</h3>
+                <div class="role-badge">Manager + Reviewer</div>
+                <div class="user-info">Vikram Singh<br>Senior Manager (Reviewer)</div>
+            </div>
+            <div class="sidebar-mock">
+                <ul class="sidebar-menu">
+                    <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+
+                    <div class="sidebar-section-header">My Work</div>
+                    <li><a href="#"><i class="fas fa-star"></i> My Appraisals</a></li>
+                    <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+
+                    <div class="sidebar-section-header">Team Management</div>
+                    <li><a href="#"><i class="fas fa-users"></i> Team Appraisals <span class="menu-badge">2</span></a></li>
+                    <li><a href="#"><i class="fas fa-clipboard-list"></i> Set Team Goals</a></li>
+                    <li><a href="#"><i class="fas fa-chart-bar"></i> Team Performance</a></li>
+
+                    <div class="sidebar-section-header">Review & Approval</div>
+                    <li><a href="#" class="active"><i class="fas fa-clipboard-check"></i> Pending Reviews <span class="menu-badge">7</span></a></li>
+                    <li><a href="#"><i class="fas fa-history"></i> Review History</a></li>
+
+                    <div class="sidebar-section-header">Personal</div>
+                    <li><a href="#"><i class="fas fa-comments"></i> 360 Feedback</a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> My Profile</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Notifications <span class="menu-badge">12</span></a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+
+                    <div class="sidebar-section-header">Help</div>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Scenario 4: HR Manager -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <h3>Scenario 4</h3>
+                <div class="role-badge">Employee + Manager + HR</div>
+                <div class="user-info">Priya Sharma<br>HR Manager (3 reports)</div>
+            </div>
+            <div class="sidebar-mock">
+                <ul class="sidebar-menu">
+                    <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+
+                    <div class="sidebar-section-header">My Work</div>
+                    <li><a href="#"><i class="fas fa-star"></i> My Appraisals <span class="menu-badge">1</span></a></li>
+                    <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+                    <li><a href="#"><i class="fas fa-chart-line"></i> My Performance</a></li>
+
+                    <div class="sidebar-section-header">Team Management</div>
+                    <li><a href="#"><i class="fas fa-users"></i> Team Appraisals <span class="menu-badge">2</span></a></li>
+                    <li><a href="#"><i class="fas fa-clipboard-list"></i> Set Team Goals</a></li>
+                    <li><a href="#"><i class="fas fa-chart-bar"></i> Team Performance</a></li>
+
+                    <div class="sidebar-section-header">HR Functions</div>
+                    <li><a href="#" class="active"><i class="fas fa-calendar-alt"></i> Appraisal Cycles</a></li>
+                    <li><a href="#"><i class="fas fa-users-cog"></i> All Employees</a></li>
+                    <li><a href="#"><i class="fas fa-building"></i> Departments</a></li>
+                    <li><a href="#"><i class="fas fa-award"></i> Competencies Master</a></li>
+                    <li><a href="#"><i class="fas fa-star"></i> All Appraisals</a></li>
+                    <li><a href="#"><i class="fas fa-exclamation-triangle"></i> Overdue Appraisals <span class="menu-badge">8</span></a></li>
+
+                    <div class="sidebar-section-header">Reports & Analytics</div>
+                    <li><a href="#"><i class="fas fa-chart-bar"></i> Performance Reports</a></li>
+                    <li><a href="#"><i class="fas fa-chart-pie"></i> Analytics Dashboard</a></li>
+                    <li><a href="#"><i class="fas fa-download"></i> Export Data</a></li>
+
+                    <div class="sidebar-section-header">Personal</div>
+                    <li><a href="#"><i class="fas fa-comments"></i> 360 Feedback</a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> My Profile</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Notifications <span class="menu-badge">18</span></a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+
+                    <div class="sidebar-section-header">Help</div>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Scenario 5: System Admin -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <h3>Scenario 5</h3>
+                <div class="role-badge">Employee + Admin</div>
+                <div class="user-info">Rahul Mehta<br>IT Administrator</div>
+            </div>
+            <div class="sidebar-mock">
+                <ul class="sidebar-menu">
+                    <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+
+                    <div class="sidebar-section-header">My Work</div>
+                    <li><a href="#"><i class="fas fa-star"></i> My Appraisals</a></li>
+                    <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+
+                    <div class="sidebar-section-header">System Administration</div>
+                    <li><a href="#" class="active"><i class="fas fa-user-shield"></i> Roles & Permissions</a></li>
+                    <li><a href="#"><i class="fas fa-users-cog"></i> User Access Control</a></li>
+                    <li><a href="#"><i class="fas fa-building"></i> Org Structure</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> System Settings</a></li>
+                    <li><a href="#"><i class="fas fa-history"></i> Audit Logs</a></li>
+                    <li><a href="#"><i class="fas fa-database"></i> Data Management</a></li>
+
+                    <div class="sidebar-section-header">Personal</div>
+                    <li><a href="#"><i class="fas fa-comments"></i> 360 Feedback</a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> My Profile</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Notifications <span class="menu-badge">3</span></a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> Settings</a></li>
+
+                    <div class="sidebar-section-header">Help</div>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Scenario 6: Senior HR with Admin + Reviewer -->
+        <div class="scenario-card">
+            <div class="scenario-header">
+                <h3>Scenario 6</h3>
+                <div class="role-badge">Employee + Manager + HR + Admin + Reviewer</div>
+                <div class="user-info">Sneha Reddy<br>Head of HR (5 reports)</div>
+            </div>
+            <div class="sidebar-mock">
+                <ul class="sidebar-menu">
+                    <li><a href="#"><i class="fas fa-tachometer-alt"></i> Dashboard</a></li>
+
+                    <div class="sidebar-section-header">My Work</div>
+                    <li><a href="#"><i class="fas fa-star"></i> My Appraisals</a></li>
+                    <li><a href="#"><i class="fas fa-bullseye"></i> My Goals</a></li>
+
+                    <div class="sidebar-section-header">Team Management</div>
+                    <li><a href="#"><i class="fas fa-users"></i> Team Appraisals <span class="menu-badge">4</span></a></li>
+                    <li><a href="#"><i class="fas fa-clipboard-list"></i> Set Team Goals</a></li>
+
+                    <div class="sidebar-section-header">Review & Approval</div>
+                    <li><a href="#" class="active"><i class="fas fa-clipboard-check"></i> Pending Reviews <span class="menu-badge">12</span></a></li>
+                    <li><a href="#"><i class="fas fa-history"></i> Review History</a></li>
+
+                    <div class="sidebar-section-header">HR Functions</div>
+                    <li><a href="#"><i class="fas fa-calendar-alt"></i> Appraisal Cycles</a></li>
+                    <li><a href="#"><i class="fas fa-users-cog"></i> All Employees</a></li>
+                    <li><a href="#"><i class="fas fa-building"></i> Departments</a></li>
+                    <li><a href="#"><i class="fas fa-award"></i> Competencies Master</a></li>
+                    <li><a href="#"><i class="fas fa-star"></i> All Appraisals</a></li>
+
+                    <div class="sidebar-section-header">System Administration</div>
+                    <li><a href="#"><i class="fas fa-user-shield"></i> Roles & Permissions</a></li>
+                    <li><a href="#"><i class="fas fa-cog"></i> System Settings</a></li>
+                    <li><a href="#"><i class="fas fa-history"></i> Audit Logs</a></li>
+
+                    <div class="sidebar-section-header">Reports & Analytics</div>
+                    <li><a href="#"><i class="fas fa-chart-bar"></i> Performance Reports</a></li>
+                    <li><a href="#"><i class="fas fa-chart-pie"></i> Analytics Dashboard</a></li>
+
+                    <div class="sidebar-section-header">Personal</div>
+                    <li><a href="#"><i class="fas fa-comments"></i> 360 Feedback</a></li>
+                    <li><a href="#"><i class="fas fa-user"></i> My Profile</a></li>
+                    <li><a href="#"><i class="fas fa-bell"></i> Notifications <span class="menu-badge">31</span></a></li>
+
+                    <div class="sidebar-section-header">Help</div>
+                    <li><a href="#"><i class="fas fa-question-circle"></i> Help & Support</a></li>
+                    <li><a href="#"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Permission Matrix -->
+    <div class="legend" style="margin-top: 30px;">
+        <h3><i class="fas fa-table"></i> Sidebar Menu Permission Matrix</h3>
+        <div class="table-responsive" style="margin-top: 20px;">
+            <table class="table table-bordered">
+                <thead style="background: var(--kaizen-red); color: white;">
+                    <tr>
+                        <th>Menu Item</th>
+                        <th>Employee</th>
+                        <th>Manager</th>
+                        <th>Reviewer</th>
+                        <th>HR</th>
+                        <th>Admin</th>
+                        <th>Permission Required</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><i class="fas fa-tachometer-alt"></i> Dashboard</td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>dashboard.view</code></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-star"></i> My Appraisals</td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>appraisals.view_own</code></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-bullseye"></i> My Goals</td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>goals.view</code></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-comments"></i> 360 Feedback</td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>feedback.provide_360</code></td>
+                    </tr>
+                    <tr style="background: #e3f2fd;">
+                        <td><i class="fas fa-users"></i> Team Appraisals</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>team.view</code></td>
+                    </tr>
+                    <tr style="background: #e3f2fd;">
+                        <td><i class="fas fa-clipboard-list"></i> Set Team Goals</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>goals.set</code></td>
+                    </tr>
+                    <tr style="background: #fff3e0;">
+                        <td><i class="fas fa-clipboard-check"></i> Pending Reviews</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>appraisals.review</code></td>
+                    </tr>
+                    <tr style="background: #e8f5e9;">
+                        <td><i class="fas fa-calendar-alt"></i> Appraisal Cycles</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>cycles.manage</code></td>
+                    </tr>
+                    <tr style="background: #e8f5e9;">
+                        <td><i class="fas fa-users-cog"></i> All Employees</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>employees.view_all</code></td>
+                    </tr>
+                    <tr style="background: #e8f5e9;">
+                        <td><i class="fas fa-award"></i> Competencies Master</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>competencies.manage</code></td>
+                    </tr>
+                    <tr style="background: #e8f5e9;">
+                        <td><i class="fas fa-star"></i> All Appraisals</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>appraisals.view_all</code></td>
+                    </tr>
+                    <tr style="background: #e8f5e9;">
+                        <td><i class="fas fa-chart-bar"></i> Performance Reports</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><code>reports.view</code></td>
+                    </tr>
+                    <tr style="background: #f3e5f5;">
+                        <td><i class="fas fa-user-shield"></i> Roles & Permissions</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>roles.manage</code></td>
+                    </tr>
+                    <tr style="background: #f3e5f5;">
+                        <td><i class="fas fa-users-cog"></i> User Access Control</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>users.manage</code></td>
+                    </tr>
+                    <tr style="background: #f3e5f5;">
+                        <td><i class="fas fa-building"></i> Org Structure</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>org.manage</code></td>
+                    </tr>
+                    <tr style="background: #f3e5f5;">
+                        <td><i class="fas fa-history"></i> Audit Logs</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>audit.view</code></td>
+                    </tr>
+                    <tr style="background: #f3e5f5;">
+                        <td><i class="fas fa-cog"></i> System Settings</td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-times text-danger"></i></td>
+                        <td><i class="fas fa-check text-success"></i></td>
+                        <td><code>system.manage</code></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div style="margin-top: 15px;">
+            <p><strong>Legend:</strong></p>
+            <ul>
+                <li><span style="background: #e3f2fd; padding: 2px 8px; border-radius: 3px;">Manager-only items</span></li>
+                <li><span style="background: #fff3e0; padding: 2px 8px; border-radius: 3px;">Reviewer-only items</span></li>
+                <li><span style="background: #e8f5e9; padding: 2px 8px; border-radius: 3px;">HR-only items</span> (People & Performance Management)</li>
+                <li><span style="background: #f3e5f5; padding: 2px 8px; border-radius: 3px;">Admin-only items</span> (System & Access Management)</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Role Separation Explanation -->
+    <div class="notes" style="margin-top: 30px;">
+        <h4><i class="fas fa-users-cog"></i> HR vs Admin Role Separation</h4>
+        <div class="row">
+            <div class="col-md-6">
+                <h5 style="color: #2e7d32;"><i class="fas fa-user-tie"></i> HR Role</h5>
+                <p><strong>Focus:</strong> People & Performance Management</p>
+                <ul>
+                    <li>Create and manage appraisal cycles</li>
+                    <li>View all employees and appraisals</li>
+                    <li>Manage departments and organizational structure</li>
+                    <li>Maintain competencies master library</li>
+                    <li>Generate performance reports and analytics</li>
+                    <li>Oversee appraisal completion and compliance</li>
+                    <li><strong>Can also be a Reviewer</strong> (common in organizations)</li>
+                </ul>
+                <p><strong>Typical Users:</strong> HR Managers, HR Business Partners, Talent Management Team</p>
+            </div>
+            <div class="col-md-6">
+                <h5 style="color: #6a1b9a;"><i class="fas fa-shield-alt"></i> Admin Role</h5>
+                <p><strong>Focus:</strong> System & Access Management</p>
+                <ul>
+                    <li>Manage roles and permissions</li>
+                    <li>Control user access (activate/deactivate)</li>
+                    <li>Configure system settings</li>
+                    <li>View and export audit logs</li>
+                    <li>Manage organizational hierarchy (if needed)</li>
+                    <li>Handle data imports/exports</li>
+                    <li>System maintenance and configuration</li>
+                </ul>
+                <p><strong>Typical Users:</strong> IT Administrators, System Admins, occasionally Senior HR (dual role)</p>
+            </div>
+        </div>
+        <div style="margin-top: 20px; background: white; padding: 15px; border-radius: 6px;">
+            <h5><i class="fas fa-lightbulb"></i> Flexible Implementation Options</h5>
+            <p><strong>Option 1: Single Shared Account (Small Organizations)</strong></p>
+            <ul>
+                <li>One person has BOTH HR and Admin roles (like Scenario 6 - Sneha Reddy)</li>
+                <li>Simplifies management for small teams (< 50 employees)</li>
+                <li>HR Manager handles everything</li>
+            </ul>
+            <p><strong>Option 2: Separate Roles (Medium/Large Organizations)</strong></p>
+            <ul>
+                <li>HR team gets HR role only (people focus)</li>
+                <li>IT team gets Admin role only (system focus)</li>
+                <li>Clear separation of duties for security and compliance</li>
+                <li>Better audit trail</li>
+            </ul>
+            <p><strong>Option 3: Multiple Admins (Enterprise)</strong></p>
+            <ul>
+                <li>Multiple people can have Admin role</li>
+                <li>Primary Admin (IT) + Secondary Admin (Senior HR) for redundancy</li>
+                <li>Each admin action is logged with their identity</li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Implementation Notes -->
+    <div class="legend" style="margin-top: 30px;">
+        <h3><i class="fas fa-code"></i> Implementation Notes</h3>
+        <div style="margin-top: 15px;">
+            <h5>PHP Logic for Sidebar Menu (includes/sidebar.php):</h5>
+            <pre style="background: #2C3E50; color: #ecf0f1; padding: 15px; border-radius: 6px; overflow-x: auto;"><code>&lt;?php
+// Get current user's roles and permissions
+$accessControl = AccessControl::requireAccess();
+
+// Dashboard - Everyone
+echo '&lt;li&gt;&lt;a href="/dashboard.php"&gt;&lt;i class="fas fa-tachometer-alt"&gt;&lt;/i&gt; Dashboard&lt;/a&gt;&lt;/li&gt;';
+
+// My Work Section - Everyone
+echo '&lt;div class="sidebar-section-header"&gt;My Work&lt;/div&gt;';
+echo '&lt;li&gt;&lt;a href="/appraisals/my_appraisals.php"&gt;&lt;i class="fas fa-star"&gt;&lt;/i&gt; My Appraisals&lt;/a&gt;&lt;/li&gt;';
+echo '&lt;li&gt;&lt;a href="/goals/my_goals.php"&gt;&lt;i class="fas fa-bullseye"&gt;&lt;/i&gt; My Goals&lt;/a&gt;&lt;/li&gt;';
+
+// Team Management Section - Managers only
+if ($accessControl-&gt;canManageTeam()) {
+    echo '&lt;div class="sidebar-section-header"&gt;Team Management&lt;/div&gt;';
+    echo '&lt;li&gt;&lt;a href="/appraisals/team_appraisals.php"&gt;&lt;i class="fas fa-users"&gt;&lt;/i&gt; Team Appraisals&lt;/a&gt;&lt;/li&gt;';
+
+    if ($accessControl-&gt;canSetGoals()) {
+        echo '&lt;li&gt;&lt;a href="/goals/set_team_goals.php"&gt;&lt;i class="fas fa-clipboard-list"&gt;&lt;/i&gt; Set Team Goals&lt;/a&gt;&lt;/li&gt;';
+    }
+}
+
+// Review & Approval Section - Reviewers only
+if ($accessControl-&gt;canReviewAppraisal()) {
+    echo '&lt;div class="sidebar-section-header"&gt;Review & Approval&lt;/div&gt;';
+    echo '&lt;li&gt;&lt;a href="/appraisals/pending_reviews.php"&gt;&lt;i class="fas fa-clipboard-check"&gt;&lt;/i&gt; Pending Reviews&lt;/a&gt;&lt;/li&gt;';
+    echo '&lt;li&gt;&lt;a href="/appraisals/review_history.php"&gt;&lt;i class="fas fa-history"&gt;&lt;/i&gt; Review History&lt;/a&gt;&lt;/li&gt;';
+}
+
+// Administration Section - Admin/HR only
+if ($accessControl-&gt;hasRole('admin') || $accessControl-&gt;hasRole('hr')) {
+    echo '&lt;div class="sidebar-section-header"&gt;Administration&lt;/div&gt;';
+
+    if ($accessControl-&gt;canManageCycles()) {
+        echo '&lt;li&gt;&lt;a href="/admin/cycles/list.php"&gt;&lt;i class="fas fa-calendar-alt"&gt;&lt;/i&gt; Appraisal Cycles&lt;/a&gt;&lt;/li&gt;';
+    }
+
+    if ($accessControl-&gt;canManageEmployees()) {
+        echo '&lt;li&gt;&lt;a href="/admin/employees/list.php"&gt;&lt;i class="fas fa-users-cog"&gt;&lt;/i&gt; Manage Employees&lt;/a&gt;&lt;/li&gt;';
+    }
+
+    if ($accessControl-&gt;canManageRoles()) {
+        echo '&lt;li&gt;&lt;a href="/admin/roles/list.php"&gt;&lt;i class="fas fa-user-shield"&gt;&lt;/i&gt; Roles & Permissions&lt;/a&gt;&lt;/li&gt;';
+    }
+}
+
+// Personal Section - Everyone
+echo '&lt;div class="sidebar-section-header"&gt;Personal&lt;/div&gt;';
+echo '&lt;li&gt;&lt;a href="/profile.php"&gt;&lt;i class="fas fa-user"&gt;&lt;/i&gt; My Profile&lt;/a&gt;&lt;/li&gt;';
+echo '&lt;li&gt;&lt;a href="/notifications.php"&gt;&lt;i class="fas fa-bell"&gt;&lt;/i&gt; Notifications&lt;/a&gt;&lt;/li&gt;';
+echo '&lt;li&gt;&lt;a href="/settings.php"&gt;&lt;i class="fas fa-cog"&gt;&lt;/i&gt; Settings&lt;/a&gt;&lt;/li&gt;';
+?&gt;</code></pre>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

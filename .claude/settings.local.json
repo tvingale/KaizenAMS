@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tree:*)",
+      "Bash(dir:*)",
+      "Bash(cmd /c dir \"C:\\Users\\tejas\\Documents\\Apps\\PMS\")",
+      "Bash(cmd /c \"if exist C:\\Users\\tejas\\Documents\\Apps\\PMS (echo Directory exists) else (echo Directory does not exist)\")",
+      "Bash(cmd /c \"dir C:\\Users\\tejas\\Documents\\Apps\\ 2>&1\")",
+      "Bash(cmd /c dir \"C:\\Users\\tejas\\Documents\\Apps\")",
+      "Bash(findstr:*)",
+      "Bash(cp:*)",
+      "Bash(cmd /c dir \"C:\\Users\\tejas\\Documents\\Apps\\PMS\\docs\\design\\mockups\")",
+      "Bash(git init:*)",
+      "Bash(git remote add:*)",
+      "Bash(git config:*)",
+      "Bash(git add:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

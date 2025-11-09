@@ -1,0 +1,44 @@
+# IDE and Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# PHP
+vendor/
+composer.lock
+
+# Logs
+*.log
+logs/
+
+# Environment files
+.env
+.env.local
+config/local.php
+
+# Uploads and temporary files
+uploads/*
+!uploads/.gitkeep
+temp/*
+!temp/.gitkeep
+cache/*
+!cache/.gitkeep
+
+# OS files
+Thumbs.db
+desktop.ini
+
+# Backup files
+*.backup
+*.bak
+*_backup_*
+
+# Node modules (if using npm for frontend)
+node_modules/
+package-lock.json
+
+# Claude Code specific
+.claude/todos/

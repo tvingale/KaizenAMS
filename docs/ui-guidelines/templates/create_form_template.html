@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create [Entity] - PMS</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Custom Page CSS -->
+    <link rel="stylesheet" href="../../includes/styles/[module]_create.css">
+</head>
+<body>
+
+<?php
+/**
+ * CREATE FORM TEMPLATE
+ * Pattern Category: Create Forms (Category 2)
+ *
+ * Standard Features:
+ * - Centered card layout (max-width: 800px)
+ * - Required field indicators (*)
+ * - Real-time validation
+ * - Success/error messages
+ * - Cancel button returns to list
+ * - Confirmation modal on success
+ *
+ * Required Variables (from Controller):
+ * - $entityName (string) - Entity name (singular)
+ * - $errors (array) - Validation errors
+ * - $formData (array) - Form values (for repopulation after errors)
+ * - $departments (array) - Example dropdown data
+ *
+ * Example Controller Setup:
+ * <?php
+ * require_once __DIR__ . '/../../includes/database.php';
+ * require_once __DIR__ . '/../../includes/AccessControl.php';
+ * require_once __DIR__ . '/../../includes/logic/[Entity]CreateLogic.php';
+ *
+ * $accessControl = AccessControl::requireAccess();
+ * if (!$accessControl->canCreate[Entity]()) {
+ *     header('Location: list.php?error=access_denied');
+ *     exit;
+ * }
+ *
+ * $logic = new [Entity]CreateLogic($pdo);
+ * $errors = [];
+ * $formData = [];
+ *
+ * if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+ *     $result = $logic->create($_POST);
+ *     if ($result['success']) {
+ *         header('Location: list.php?success=' . urlencode($result['message']));
+ *         exit;
+ *     } else {
+ *         $errors = $result['errors'];
+ *         $formData = $_POST;
+ *     }
+ * }
+ *
+ * // Get dropdown data
+ * $departments = $logic->getDepartments();
+ *
+ * // Render view
+ * include __DIR__ . '/../../includes/views/[module]_create.php';
+ * ?>
+ */
+
+// Include header
+require_once __DIR__ . '/../includes/header.php';
+?>
+
+<!-- Breadcrumb Navigation -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="../dashboard.php"><i class="fas fa-home"></i> Home</a></li>
+        <li class="breadcrumb-item"><a href="#">[Module]</a></li>
+        <li class="breadcrumb-item"><a href="list.php">[Entity] List</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Create</li>
+    </ol>
+</nav>
+
+<!-- Main Container -->
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="mb-1">Create <?php echo $entityName; ?></h2>
+            <p class="text-muted mb-0">Add a new <?php echo strtolower($entityName); ?> to the system</p>
+        </div>
+        <div>
+            <a href="list.php" class="btn btn-outline-secondary">
+                <i class="fas fa-arrow-left me-2"></i>Back to List
+            </a>
+        </div>
+    </div>
+
+    <!-- Form Card -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body p-4">
+
+                    <!-- General Error Message -->
+                    <?php if (!empty($errors['general'])): ?>
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                            <i class="fas fa-exclamation-circle me-2"></i>
+                            <?php echo htmlspecialchars($errors['general']); ?>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    <?php endif; ?>
+
+                    <!-- Form -->
+                    <form method="POST" action="" id="createForm" novalidate>
+                        <!-- CSRF Token -->
+                        <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token'] ?? ''; ?>">
+
+                        <!-- Section 1: Basic Information -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-info-circle me-2 text-primary"></i>Basic Information
+                            </h5>
+
+                            <!-- Example Field: Name -->
+                            <div class="mb-3">
+                                <label for="name" class="form-label">
+                                    Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text"
+                                       class="form-control <?php echo isset($errors['name']) ? 'is-invalid' : ''; ?>"
+                                       id="name"
+                                       name="name"
+                                       value="<?php echo htmlspecialchars($formData['name'] ?? ''); ?>"
+                                       required>
+                                <?php if (isset($errors['name'])): ?>
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <?php echo htmlspecialchars($errors['name']); ?>
+                                    </div>
+                                <?php endif; ?>
+                                <small class="form-text text-muted">Enter the full name</small>
+                            </div>
+
+                            <!-- Example Field: Email -->
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    Email Address <span class="text-danger">*</span>
+                                </label>
+                                <input type="email"
+                                       class="form-control <?php echo isset($errors['email']) ? 'is-invalid' : ''; ?>"
+                                       id="email"
+                                       name="email"
+                                       value="<?php echo htmlspecialchars($formData['email'] ?? ''); ?>"
+                                       required>
+                                <?php if (isset($errors['email'])): ?>
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <?php echo htmlspecialchars($errors['email']); ?>
+                                    </div>
+                                <?php endif; ?>
+                                <small class="form-text text-muted">Must be a valid email format</small>
+                            </div>
+
+                            <!-- Example Field: Phone -->
+                            <div class="mb-3">
+                                <label for="phone" class="form-label">Phone</label>
+                                <input type="tel"
+                                       class="form-control <?php echo isset($errors['phone']) ? 'is-invalid' : ''; ?>"
+                                       id="phone"
+                                       name="phone"
+                                       value="<?php echo htmlspecialchars($formData['phone'] ?? ''); ?>">
+                                <?php if (isset($errors['phone'])): ?>
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <?php echo htmlspecialchars($errors['phone']); ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Additional Details -->
+                        <div class="mb-4">
+                            <h5 class="border-bottom pb-2 mb-3">
+                                <i class="fas fa-list me-2 text-primary"></i>Additional Details
+                            </h5>
+
+                            <!-- Example Field: Department (Dropdown) -->
+                            <div class="mb-3">
+                                <label for="department_id" class="form-label">
+                                    Department <span class="text-danger">*</span>
+                                </label>
+                                <select class="form-select <?php echo isset($errors['department_id']) ? 'is-invalid' : ''; ?>"
+                                        id="department_id"
+                                        name="department_id"
+                                        required>
+                                    <option value="">-- Select Department --</option>
+                                    <?php foreach ($departments as $dept): ?>
+                                        <option value="<?php echo $dept['id']; ?>"
+                                                <?php echo ($formData['department_id'] ?? '') == $dept['id'] ? 'selected' : ''; ?>>
+                                            <?php echo htmlspecialchars($dept['name']); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <?php if (isset($errors['department_id'])): ?>
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <?php echo htmlspecialchars($errors['department_id']); ?>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+
+                            <!-- Example Field: Description (Textarea) -->
+                            <div class="mb-3">
+                                <label for="description" class="form-label">Description</label>
+                                <textarea class="form-control <?php echo isset($errors['description']) ? 'is-invalid' : ''; ?>"
+                                          id="description"
+                                          name="description"
+                                          rows="4"><?php echo htmlspecialchars($formData['description'] ?? ''); ?></textarea>
+                                <?php if (isset($errors['description'])): ?>
+                                    <div class="invalid-feedback d-block">
+                                        <i class="fas fa-exclamation-circle me-1"></i>
+                                        <?php echo htmlspecialchars($errors['description']); ?>
+                                    </div>
+                                <?php endif; ?>
+                                <small class="form-text text-muted">Optional field for additional notes</small>
+                            </div>
+
+                            <!-- Example Field: Status (Radio Buttons) -->
+                            <div class="mb-3">
+                                <label class="form-label">Status <span class="text-danger">*</span></label>
+                                <div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input"
+                                               type="radio"
+                                               name="status"
+                                               id="statusActive"
+                                               value="active"
+                                               <?php echo ($formData['status'] ?? 'active') === 'active' ? 'checked' : ''; ?>>
+                                        <label class="form-check-label" for="statusActive">
+                                            <span class="badge bg-success">Active</span>
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        <input class="form-check-input"
+                                               type="radio"
+                                               name="status"
+                                               id="statusInactive"
+                                               value="inactive"
+                                               <?php echo ($formData['status'] ?? '') === 'inactive' ? 'checked' : ''; ?>>
+                                        <label class="form-check-label" for="statusInactive">
+                                            <span class="badge bg-secondary">Inactive</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                <?php if (isset($errors['status'])): ?>
+                                    <div class="text-danger mt-1">
+                                        <small><i class="fas fa-exclamation-circle me-1"></i>
+                                        <?php echo htmlspecialchars($errors['status']); ?></small>
+                                    </div>
+                                <?php endif; ?>
+                            </div>
+                        </div>
+
+                        <!-- Required Fields Note -->
+                        <div class="alert alert-light border mb-4">
+                            <small class="text-muted">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Fields marked with <span class="text-danger">*</span> are required
+                            </small>
+                        </div>
+
+                        <!-- Form Actions -->
+                        <div class="d-flex justify-content-between pt-3 border-top">
+                            <a href="list.php" class="btn btn-outline-secondary">
+                                <i class="fas fa-times me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save me-2"></i>Create <?php echo $entityName; ?>
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<?php
+// Include footer
+require_once __DIR__ . '/../includes/footer.php';
+?>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+// Form validation
+(function() {
+    'use strict';
+
+    // Fetch the form
+    var form = document.getElementById('createForm');
+
+    // Add submit event listener
+    form.addEventListener('submit', function(event) {
+        // Check validity
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        form.classList.add('was-validated');
+    }, false);
+})();
+
+// Real-time field validation (optional)
+document.querySelectorAll('input[required], select[required], textarea[required]').forEach(function(field) {
+    field.addEventListener('blur', function() {
+        if (this.checkValidity()) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+});
+
+// Unsaved changes warning
+let formModified = false;
+
+document.getElementById('createForm').addEventListener('input', function() {
+    formModified = true;
+});
+
+document.getElementById('createForm').addEventListener('submit', function() {
+    formModified = false; // Don't warn on submit
+});
+
+window.addEventListener('beforeunload', function(e) {
+    if (formModified) {
+        e.preventDefault();
+        e.returnValue = 'You have unsaved changes. Are you sure you want to leave?';
+        return e.returnValue;
+    }
+});
+
+// Cancel button confirmation (if form modified)
+document.querySelector('.btn-outline-secondary[href="list.php"]').addEventListener('click', function(e) {
+    if (formModified) {
+        if (!confirm('You have unsaved changes. Are you sure you want to cancel?')) {
+            e.preventDefault();
+        }
+    }
+});
+</script>
+
+</body>
+</html>

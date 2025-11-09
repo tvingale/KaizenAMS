@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Set Goals - PMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+            --pending: #9CA3AF;
+            --pending-light: #F3F4F6;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Header */
+        header {
+            position: sticky; top: 0;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            padding: 16px 20px;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: var(--radius-md);
+            background: var(--brand-primary);
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .nav-link {
+            color: var(--neutral-600);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-200);
+            color: var(--text-default);
+        }
+
+        .nav-link.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+            color: var(--text-default);
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            margin: 0;
+            padding: 0;
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        .row {
+            display: flex;
+            gap: 20px;
+        }
+
+        .col-8 { flex: 0 0 66.666%; }
+        .col-4 { flex: 0 0 33.333%; }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Employee Info Banner */
+        .employee-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .employee-banner .row {
+            gap: 24px;
+        }
+
+        .employee-banner .info-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 4px;
+        }
+
+        .employee-banner .info-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        .alert-danger {
+            background: var(--error-light);
+            border-left: 4px solid var(--error);
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+
+        /* Goal Row */
+        .goal-row {
+            background: var(--white);
+            border: 2px solid var(--neutral-300);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: all 0.3s;
+        }
+
+        .goal-row:hover {
+            border-color: var(--brand-primary);
+            box-shadow: var(--shadow-soft);
+        }
+
+        .goal-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            background: var(--brand-primary);
+            color: var(--white);
+            border-radius: 50%;
+            font-weight: 600;
+            margin-right: 12px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .required {
+            color: var(--error);
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--neutral-300);
+            background: var(--white);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+            border-color: var(--brand-primary);
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--neutral-600);
+            margin-top: 6px;
+        }
+
+        .weightage-input {
+            width: 100px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 18px;
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--brand-primary);
+            box-shadow: none;
+            border: 1px solid var(--brand-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-add-goal {
+            border: 2px dashed var(--brand-primary);
+            color: var(--brand-primary);
+            background: var(--neutral-100);
+            padding: 16px;
+            width: 100%;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-add-goal:hover {
+            background: var(--brand-primary);
+            color: var(--white);
+            border-style: solid;
+        }
+
+        .btn-remove {
+            color: var(--error);
+            border: 1px solid var(--error);
+            padding: 6px 12px;
+            font-size: 14px;
+        }
+
+        .btn-remove:hover {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        /* Weightage Summary */
+        .weightage-summary {
+            position: sticky;
+            top: 100px;
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .weightage-bar {
+            height: 32px;
+            background: var(--neutral-300);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            margin: 16px 0;
+            position: relative;
+        }
+
+        .weightage-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--success) 0%, var(--info) 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .weightage-fill.over-100 {
+            background: linear-gradient(90deg, var(--error) 0%, var(--warning) 100%);
+        }
+
+        .weightage-fill.under-100 {
+            background: linear-gradient(90deg, var(--warning) 0%, var(--info) 100%);
+        }
+
+        /* Badges */
+        .badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 999px;
+            color: var(--white);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: var(--success); }
+        .badge-warning { background: var(--warning); color: var(--text-default); }
+        .badge-error { background: var(--error); }
+        .badge-pending { background: var(--pending); }
+
+        /* Form Footer */
+        .form-footer {
+            background: var(--neutral-100);
+            padding: 20px;
+            margin: 20px -20px -20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .row {
+                flex-direction: column;
+            }
+            .col-8, .col-4 {
+                flex: 0 0 100%;
+            }
+        }
+
+        .d-none { display: none; }
+        .text-end { text-align: right; }
+    </style>
+</head>
+<body>
+    <!-- Top Bar -->
+    <header>
+        <div class="brand">
+            <div class="brand-icon"></div>
+            <span>Performance Management System</span>
+        </div>
+        <div class="top-actions">
+            <a href="../dashboard.php" class="nav-link">
+                <i class="fas fa-home"></i> Dashboard
+            </a>
+            <a href="my_team.php" class="nav-link active">
+                <i class="fas fa-users"></i> My Team
+            </a>
+            <div style="cursor: pointer; padding: 8px 12px; border-radius: var(--radius-md); display: flex; align-items: center; gap: 8px;">
+                <i class="fas fa-user-circle"></i>
+                <span>Manager User</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <h1>
+                <i class="fas fa-bullseye" style="color: var(--brand-primary);"></i>
+                Set Goals
+            </h1>
+            <nav>
+                <ol class="breadcrumb">
+                    <li><a href="../dashboard.php">Dashboard</a></li>
+                    <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                    <li><a href="my_team.php">My Team</a></li>
+                    <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                    <li>Set Goals</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Employee Info Banner -->
+        <div class="employee-banner">
+            <div class="row">
+                <div style="flex: 1;">
+                    <div class="info-label">Employee Name</div>
+                    <div class="info-value">John Smith</div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="info-label">Employee ID</div>
+                    <div class="info-value">EMP-2024-001</div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="info-label">Department</div>
+                    <div class="info-value">Engineering / Software Development</div>
+                </div>
+                <div style="flex: 1;">
+                    <div class="info-label">Appraisal Cycle</div>
+                    <div class="info-value">Annual Appraisal 2025</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-8">
+                <!-- Validation Alert (Hidden) -->
+                <div class="alert alert-danger d-none" id="validationAlert">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <div>
+                        <strong>Please correct the following errors:</strong>
+                        <ul id="validationErrors"></ul>
+                    </div>
+                </div>
+
+                <!-- Info Alert -->
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <div>
+                        <strong>Goal Setting Guidelines:</strong> Define 1-10 SMART goals for this employee.
+                        The total weightage must equal 100%. Goals can be edited until the employee submits their self-assessment.
+                    </div>
+                </div>
+
+                <form id="goalsForm" method="POST" action="set.php">
+                    <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                    <input type="hidden" name="appraisal_id" value="123">
+
+                    <!-- Goals Container -->
+                    <div id="goalsContainer">
+                        <!-- Goal 1 -->
+                        <div class="goal-row" data-goal-index="1">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div>
+                                    <span class="goal-number">1</span>
+                                    <strong style="font-size: 16px;">Goal #1</strong>
+                                </div>
+                                <button type="button" class="btn btn-remove" onclick="removeGoal(1)">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+
+                            <div class="row" style="gap: 16px;">
+                                <div style="flex: 2;">
+                                    <div class="form-group">
+                                        <label for="goal_title_1">Goal Title<span class="required">*</span></label>
+                                        <input type="text" id="goal_title_1" name="goals[1][title]"
+                                               placeholder="e.g., Complete Module Migration to React" maxlength="200" required>
+                                    </div>
+                                </div>
+                                <div style="flex: 0 0 150px;">
+                                    <div class="form-group">
+                                        <label for="goal_weightage_1">Weightage (%)<span class="required">*</span></label>
+                                        <input type="number" class="weightage-input" id="goal_weightage_1"
+                                               name="goals[1][weightage]" min="1" max="100" value="30"
+                                               onchange="calculateTotalWeightage()" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="goal_description_1">Description<span class="required">*</span></label>
+                                <textarea id="goal_description_1" name="goals[1][description]" rows="3"
+                                          placeholder="Describe what needs to be achieved, how it will be measured, and expected outcomes..."
+                                          maxlength="1000" required></textarea>
+                                <div class="form-hint">Max 1000 characters</div>
+                            </div>
+
+                            <div class="row" style="gap: 16px;">
+                                <div style="flex: 1;">
+                                    <div class="form-group">
+                                        <label for="goal_target_date_1">Target Completion Date</label>
+                                        <input type="date" id="goal_target_date_1" name="goals[1][target_date]">
+                                    </div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="form-group">
+                                        <label for="goal_kpi_1">Key Performance Indicator</label>
+                                        <input type="text" id="goal_kpi_1" name="goals[1][kpi]"
+                                               placeholder="e.g., 100% migration, zero production bugs" maxlength="200">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Goal 2 -->
+                        <div class="goal-row" data-goal-index="2">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                                <div>
+                                    <span class="goal-number">2</span>
+                                    <strong style="font-size: 16px;">Goal #2</strong>
+                                </div>
+                                <button type="button" class="btn btn-remove" onclick="removeGoal(2)">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+
+                            <div class="row" style="gap: 16px;">
+                                <div style="flex: 2;">
+                                    <div class="form-group">
+                                        <label for="goal_title_2">Goal Title<span class="required">*</span></label>
+                                        <input type="text" id="goal_title_2" name="goals[2][title]"
+                                               placeholder="e.g., Improve Code Review Turnaround Time" maxlength="200" required>
+                                    </div>
+                                </div>
+                                <div style="flex: 0 0 150px;">
+                                    <div class="form-group">
+                                        <label for="goal_weightage_2">Weightage (%)<span class="required">*</span></label>
+                                        <input type="number" class="weightage-input" id="goal_weightage_2"
+                                               name="goals[2][weightage]" min="1" max="100" value="20"
+                                               onchange="calculateTotalWeightage()" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="goal_description_2">Description<span class="required">*</span></label>
+                                <textarea id="goal_description_2" name="goals[2][description]" rows="3"
+                                          placeholder="Describe what needs to be achieved..." maxlength="1000" required></textarea>
+                            </div>
+
+                            <div class="row" style="gap: 16px;">
+                                <div style="flex: 1;">
+                                    <div class="form-group">
+                                        <label for="goal_target_date_2">Target Completion Date</label>
+                                        <input type="date" id="goal_target_date_2" name="goals[2][target_date]">
+                                    </div>
+                                </div>
+                                <div style="flex: 1;">
+                                    <div class="form-group">
+                                        <label for="goal_kpi_2">Key Performance Indicator</label>
+                                        <input type="text" id="goal_kpi_2" name="goals[2][kpi]"
+                                               placeholder="e.g., Average review time < 24 hours" maxlength="200">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Add Goal Button -->
+                    <button type="button" class="btn btn-add-goal" onclick="addGoal()" id="addGoalBtn">
+                        <i class="fas fa-plus-circle"></i> Add Another Goal
+                    </button>
+                    <div style="font-size: 14px; color: var(--neutral-600); margin-top: 8px;" id="goalCounter">
+                        2 of 10 goals added
+                    </div>
+
+                    <!-- Form Actions -->
+                    <div class="card" style="margin-top: 24px;">
+                        <div class="form-footer">
+                            <div style="font-size: 14px; color: var(--neutral-600);">
+                                <i class="fas fa-info-circle"></i>
+                                Goals can be edited until employee submits self-assessment
+                            </div>
+                            <div style="display: flex; gap: 12px;">
+                                <a href="my_team.php" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Cancel
+                                </a>
+                                <button type="submit" name="action" value="save_draft" class="btn btn-outline">
+                                    <i class="fas fa-save"></i> Save as Draft
+                                </button>
+                                <button type="submit" name="action" value="finalize" class="btn btn-primary" id="finalizeBtn">
+                                    <i class="fas fa-check"></i> Save and Finalize
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="col-4">
+                <!-- Weightage Summary -->
+                <div class="weightage-summary">
+                    <h3 style="margin: 0 0 16px; font-size: 18px;">
+                        <i class="fas fa-chart-pie" style="color: var(--brand-primary);"></i> Weightage Summary
+                    </h3>
+
+                    <div class="weightage-bar">
+                        <div class="weightage-fill" id="weightageFill" style="width: 50%;">50%</div>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 12px;">
+                        <strong>Total Weightage:</strong>
+                        <span class="badge badge-warning" id="totalWeightageDisplay">50%</span>
+                    </div>
+
+                    <div style="display: flex; justify-content: space-between;">
+                        <strong>Remaining:</strong>
+                        <span class="badge badge-pending" id="remainingWeightageDisplay">50%</span>
+                    </div>
+
+                    <div class="alert alert-warning" id="weightageWarning" style="margin-top: 16px; display: none;">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <small>Total must equal 100% before finalizing</small>
+                    </div>
+
+                    <div class="alert" id="weightageSuccess" style="margin-top: 16px; display: none; background: var(--success-light); border-left: 4px solid var(--success);">
+                        <i class="fas fa-check-circle" style="color: var(--success);"></i>
+                        <small>Weightage is perfectly balanced!</small>
+                    </div>
+                </div>
+
+                <!-- SMART Goals -->
+                <div class="card" style="margin-top: 20px;">
+                    <div style="font-weight: 600; margin-bottom: 12px; color: var(--info);">
+                        <i class="fas fa-lightbulb"></i> SMART Goals Framework
+                    </div>
+                    <ul style="margin: 0; padding-left: 20px; font-size: 14px;">
+                        <li style="margin-bottom: 8px;"><strong>S</strong>pecific - Clear and well-defined</li>
+                        <li style="margin-bottom: 8px;"><strong>M</strong>easurable - Quantifiable outcomes</li>
+                        <li style="margin-bottom: 8px;"><strong>A</strong>chievable - Realistic and attainable</li>
+                        <li style="margin-bottom: 8px;"><strong>R</strong>elevant - Aligned with role/objectives</li>
+                        <li><strong>T</strong>ime-bound - Has a deadline</li>
+                    </ul>
+                </div>
+
+                <!-- Best Practices -->
+                <div class="card" style="margin-top: 16px;">
+                    <div style="font-weight: 600; margin-bottom: 12px; color: var(--success);">
+                        <i class="fas fa-check-circle"></i> Best Practices
+                    </div>
+                    <ul style="margin: 0; padding-left: 20px; font-size: 13px;">
+                        <li style="margin-bottom: 8px;">Set 3-5 primary goals (focus areas)</li>
+                        <li style="margin-bottom: 8px;">Distribute weightage based on priority</li>
+                        <li style="margin-bottom: 8px;">Define clear, measurable KPIs</li>
+                        <li style="margin-bottom: 8px;">Set realistic target dates</li>
+                        <li>Discuss goals with employee before finalizing</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let goalIndex = 2;
+        const maxGoals = 10;
+
+        function calculateTotalWeightage() {
+            let total = 0;
+            document.querySelectorAll('.weightage-input').forEach(input => {
+                total += parseInt(input.value) || 0;
+            });
+
+            const fill = document.getElementById('weightageFill');
+            const totalDisplay = document.getElementById('totalWeightageDisplay');
+            const remainingDisplay = document.getElementById('remainingWeightageDisplay');
+            const warning = document.getElementById('weightageWarning');
+            const success = document.getElementById('weightageSuccess');
+            const finalizeBtn = document.getElementById('finalizeBtn');
+
+            totalDisplay.textContent = total + '%';
+            remainingDisplay.textContent = (100 - total) + '%';
+
+            const percentage = Math.min(total, 150);
+            fill.style.width = percentage + '%';
+            fill.textContent = total + '%';
+
+            if (total === 100) {
+                fill.className = 'weightage-fill';
+                totalDisplay.className = 'badge badge-success';
+                remainingDisplay.className = 'badge badge-pending';
+                warning.style.display = 'none';
+                success.style.display = 'flex';
+                finalizeBtn.disabled = false;
+            } else if (total > 100) {
+                fill.className = 'weightage-fill over-100';
+                totalDisplay.className = 'badge badge-error';
+                remainingDisplay.className = 'badge badge-error';
+                warning.style.display = 'flex';
+                success.style.display = 'none';
+                warning.innerHTML = '<i class="fas fa-exclamation-triangle"></i><small>Total exceeds 100% by ' + (total - 100) + '%</small>';
+                finalizeBtn.disabled = true;
+            } else {
+                fill.className = 'weightage-fill under-100';
+                totalDisplay.className = 'badge badge-warning';
+                remainingDisplay.className = 'badge badge-warning';
+                warning.style.display = 'flex';
+                success.style.display = 'none';
+                warning.innerHTML = '<i class="fas fa-exclamation-triangle"></i><small>Total must equal 100% (currently ' + (100 - total) + '% short)</small>';
+                finalizeBtn.disabled = true;
+            }
+
+            return total;
+        }
+
+        function addGoal() {
+            if (goalIndex >= maxGoals) {
+                alert('Maximum ' + maxGoals + ' goals allowed per employee.');
+                return;
+            }
+
+            goalIndex++;
+            const container = document.getElementById('goalsContainer');
+            const goalHTML = `
+                <div class="goal-row" data-goal-index="${goalIndex}">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 16px;">
+                        <div>
+                            <span class="goal-number">${goalIndex}</span>
+                            <strong style="font-size: 16px;">Goal #${goalIndex}</strong>
+                        </div>
+                        <button type="button" class="btn btn-remove" onclick="removeGoal(${goalIndex})">
+                            <i class="fas fa-trash"></i> Remove
+                        </button>
+                    </div>
+
+                    <div class="row" style="gap: 16px;">
+                        <div style="flex: 2;">
+                            <div class="form-group">
+                                <label for="goal_title_${goalIndex}">Goal Title<span class="required">*</span></label>
+                                <input type="text" id="goal_title_${goalIndex}" name="goals[${goalIndex}][title]"
+                                       placeholder="Enter goal title" maxlength="200" required>
+                            </div>
+                        </div>
+                        <div style="flex: 0 0 150px;">
+                            <div class="form-group">
+                                <label for="goal_weightage_${goalIndex}">Weightage (%)<span class="required">*</span></label>
+                                <input type="number" class="weightage-input" id="goal_weightage_${goalIndex}"
+                                       name="goals[${goalIndex}][weightage]" min="1" max="100"
+                                       onchange="calculateTotalWeightage()" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="goal_description_${goalIndex}">Description<span class="required">*</span></label>
+                        <textarea id="goal_description_${goalIndex}" name="goals[${goalIndex}][description]" rows="3"
+                                  placeholder="Describe what needs to be achieved..." maxlength="1000" required></textarea>
+                    </div>
+
+                    <div class="row" style="gap: 16px;">
+                        <div style="flex: 1;">
+                            <div class="form-group">
+                                <label for="goal_target_date_${goalIndex}">Target Completion Date</label>
+                                <input type="date" id="goal_target_date_${goalIndex}" name="goals[${goalIndex}][target_date]">
+                            </div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div class="form-group">
+                                <label for="goal_kpi_${goalIndex}">Key Performance Indicator</label>
+                                <input type="text" id="goal_kpi_${goalIndex}" name="goals[${goalIndex}][kpi]"
+                                       placeholder="e.g., Metric or target value" maxlength="200">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            container.insertAdjacentHTML('beforeend', goalHTML);
+            updateGoalCounter();
+            calculateTotalWeightage();
+
+            if (goalIndex >= maxGoals) {
+                document.getElementById('addGoalBtn').disabled = true;
+            }
+        }
+
+        function removeGoal(index) {
+            if (document.querySelectorAll('.goal-row').length <= 1) {
+                alert('At least one goal is required.');
+                return;
+            }
+
+            if (confirm('Are you sure you want to remove this goal?')) {
+                document.querySelector(`[data-goal-index="${index}"]`).remove();
+                goalIndex--;
+                updateGoalCounter();
+                calculateTotalWeightage();
+                renumberGoals();
+
+                if (goalIndex < maxGoals) {
+                    document.getElementById('addGoalBtn').disabled = false;
+                }
+            }
+        }
+
+        function renumberGoals() {
+            document.querySelectorAll('.goal-row').forEach((row, index) => {
+                const number = index + 1;
+                row.querySelector('.goal-number').textContent = number;
+                row.querySelector('strong').textContent = 'Goal #' + number;
+            });
+        }
+
+        function updateGoalCounter() {
+            const count = document.querySelectorAll('.goal-row').length;
+            document.getElementById('goalCounter').textContent = count + ' of ' + maxGoals + ' goals added';
+        }
+
+        document.getElementById('goalsForm').addEventListener('submit', function(e) {
+            const total = calculateTotalWeightage();
+            const action = document.activeElement.value;
+
+            if (action === 'finalize' && total !== 100) {
+                e.preventDefault();
+                alert('Total weightage must equal 100% before finalizing goals.');
+                return false;
+            }
+
+            if (document.querySelectorAll('.goal-row').length < 1) {
+                e.preventDefault();
+                alert('At least one goal is required.');
+                return false;
+            }
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateTotalWeightage();
+            updateGoalCounter();
+        });
+    </script>
+</body>
+</html>

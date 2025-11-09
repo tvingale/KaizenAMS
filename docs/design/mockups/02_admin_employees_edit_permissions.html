@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Employee Permissions - AMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+            --pending: #9CA3AF;
+            --pending-light: #F3F4F6;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Top Navigation Bar (Fixed) */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-default);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 12px;
+            border-radius: var(--radius-md);
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--neutral-200);
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .navbar-logo {
+            height: 36px;
+            width: auto;
+        }
+
+        .navbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-default);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover {
+            background: var(--neutral-200);
+        }
+
+        .user-dropdown {
+            position: relative;
+            cursor: pointer;
+        }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 240px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow-y: auto;
+            padding: 16px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .left-sidebar.collapsed {
+            transform: translateX(-240px);
+        }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-default);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .sidebar-nav-item.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-item i {
+            width: 20px;
+            text-align: center;
+        }
+
+        .sidebar-menu-group {
+            margin-top: 16px;
+        }
+
+        .sidebar-menu-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            color: var(--neutral-600);
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            cursor: pointer;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .sidebar-menu-header:hover {
+            background: var(--neutral-100);
+            color: var(--text-default);
+        }
+
+        .sidebar-menu-toggle {
+            font-size: 10px;
+            transition: transform 0.2s;
+        }
+
+        .sidebar-menu-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        .sidebar-menu-items {
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            max-height: 0;
+        }
+
+        .sidebar-menu-items.expanded {
+            max-height: 500px;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin: -20px -20px 20px;
+            padding: 16px 20px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: 2px solid var(--brand-primary);
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            border-bottom: 2px solid var(--neutral-300);
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            background: transparent;
+            border: none;
+            border-bottom: 3px solid transparent;
+            color: var(--neutral-600);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-decoration: none;
+            display: inline-block;
+            margin-bottom: -2px;
+        }
+
+        .tab:hover {
+            color: var(--text-default);
+            background: var(--neutral-100);
+        }
+
+        .tab.active {
+            color: var(--brand-primary);
+            border-bottom-color: var(--brand-primary);
+        }
+
+        /* Employee Info Banner */
+        .employee-banner {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .employee-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .employee-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+        }
+
+        .employee-meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Permission Module */
+        .permission-module {
+            margin-bottom: 20px;
+        }
+
+        .module-header {
+            background: var(--neutral-100);
+            padding: 12px 16px;
+            border-radius: var(--radius-lg);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+
+        .module-header:hover {
+            background: var(--neutral-200);
+        }
+
+        .module-toggle {
+            transition: transform 0.2s;
+        }
+
+        .module-toggle.expanded {
+            transform: rotate(90deg);
+        }
+
+        .permission-list {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+
+        .permission-list.expanded {
+            max-height: 600px;
+        }
+
+        .permission-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+        }
+
+        .permission-item.granted {
+            border-color: var(--success);
+            background: var(--success-light);
+        }
+
+        .permission-item.revoked {
+            border-color: var(--error);
+            background: var(--error-light);
+        }
+
+        .permission-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: var(--radius-md);
+            background: var(--neutral-200);
+            color: var(--neutral-600);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+        }
+
+        .permission-icon.inherited {
+            background: var(--info-light);
+            color: var(--info);
+        }
+
+        .permission-icon.granted {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .permission-icon.revoked {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        .permission-details {
+            flex: 1;
+        }
+
+        .permission-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .permission-description {
+            font-size: 12px;
+            color: var(--neutral-600);
+        }
+
+        .permission-status {
+            font-size: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .status-inherited {
+            background: var(--info-light);
+            color: var(--info);
+        }
+
+        .status-granted {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .status-revoked {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        .permission-actions {
+            display: flex;
+            gap: 4px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 13px;
+            border-radius: var(--radius-md);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+
+        .btn-grant {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-grant:hover {
+            background: #15803D;
+        }
+
+        .btn-revoke {
+            background: var(--error);
+            color: var(--white);
+        }
+
+        .btn-revoke:hover {
+            background: #B91C1C;
+        }
+
+        .btn-remove {
+            background: var(--neutral-400);
+            color: var(--text-default);
+        }
+
+        .btn-remove:hover {
+            background: var(--neutral-600);
+            color: var(--white);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-medium);
+            padding: 24px;
+            max-width: 600px;
+            width: 90%;
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        .required {
+            color: var(--error);
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid var(--neutral-300);
+            background: var(--white);
+            font-family: inherit;
+            font-size: 16px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+            border-color: var(--brand-primary);
+        }
+
+        .form-hint {
+            font-size: 12px;
+            color: var(--neutral-600);
+            margin-top: 6px;
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 10px 16px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        /* History Table */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--neutral-100);
+        }
+
+        th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid var(--neutral-300);
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--neutral-300);
+        }
+
+        tbody tr:hover {
+            background: var(--neutral-100);
+        }
+
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="../dashboard.php" class="navbar-brand">
+            <img src="../assets/images/kaizenflowlogo.png" alt="KaizenFlow" class="navbar-logo">
+            Appraisal Management System
+        </a>
+
+        <div class="navbar-nav">
+            <a href="../notifications/list.php" class="nav-link" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="user-dropdown">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Admin User</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <div class="left-sidebar" id="leftSidebar">
+        <a href="../dashboard.php" class="sidebar-nav-item">
+            <i class="fas fa-gauge"></i> Dashboard
+        </a>
+
+        <!-- Admin Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('admin')">
+                <span>Administration</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-admin">
+                <a href="../cycles/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-calendar-alt"></i> Appraisal Cycles
+                </a>
+                <a href="list.php" class="sidebar-nav-item active">
+                    <i class="fas fa-users"></i> Employees
+                </a>
+                <a href="../departments/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-sitemap"></i> Departments
+                </a>
+                <a href="../competencies/list.php" class="sidebar-nav-item">
+                    <i class="fas fa-star"></i> Competencies
+                </a>
+            </div>
+        </div>
+
+        <!-- Reports Section -->
+        <div class="sidebar-menu-group">
+            <div class="sidebar-menu-header" onclick="toggleMenu('reports')">
+                <span>Reports</span>
+                <i class="fas fa-chevron-right sidebar-menu-toggle expanded"></i>
+            </div>
+            <div class="sidebar-menu-items expanded" id="menu-reports">
+                <a href="../reports/organization.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-bar"></i> Organization Report
+                </a>
+                <a href="../reports/rating_distribution.php" class="sidebar-nav-item">
+                    <i class="fas fa-chart-pie"></i> Rating Distribution
+                </a>
+                <a href="../reports/pending_tracker.php" class="sidebar-nav-item">
+                    <i class="fas fa-tasks"></i> Pending Tracker
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1>
+                    <i class="fas fa-key" style="color: var(--brand-primary);"></i>
+                    Manage Permission Overrides
+                </h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li><a href="../dashboard.php">Dashboard</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="list.php">Employees</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="view.php?id=145">Priya Sharma</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li>Permission Overrides</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Employee Info Banner -->
+            <div class="employee-banner">
+                <div class="employee-avatar">PS</div>
+                <div class="employee-info">
+                    <h2>Priya Sharma</h2>
+                    <div class="employee-meta">
+                        <i class="fas fa-id-badge"></i> EMP-145 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-briefcase"></i> Senior Software Engineer &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-sitemap"></i> Engineering Department
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <a href="view.php?id=145" class="tab">
+                    <i class="fas fa-user"></i> Profile
+                </a>
+                <a href="edit_roles.php?id=145" class="tab">
+                    <i class="fas fa-user-shield"></i> Roles & Permissions
+                </a>
+                <a href="appraisals.php?id=145" class="tab">
+                    <i class="fas fa-chart-line"></i> Appraisal History
+                </a>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>About Permission Overrides:</strong> Permissions are inherited from assigned roles.
+                    Use overrides to grant additional permissions or revoke specific permissions for exceptional cases.
+                    All overrides require mandatory justification.
+                </div>
+            </div>
+
+            <!-- Warning Alert -->
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>Use Sparingly:</strong> Permission overrides should be used only for exceptional cases.
+                    Consider assigning appropriate roles instead of creating many overrides.
+                </div>
+            </div>
+
+            <!-- Current Roles Summary -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-user-shield"></i> Current Roles & Inherited Permissions
+                </div>
+
+                <div style="margin-bottom: 16px;">
+                    <strong>Assigned Roles:</strong>
+                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                        <span style="padding: 6px 12px; background: var(--neutral-200); border-radius: 20px; font-size: 13px; font-weight: 600;">
+                            <i class="fas fa-user"></i> Employee
+                        </span>
+                        <span style="padding: 6px 12px; background: var(--neutral-200); border-radius: 20px; font-size: 13px; font-weight: 600;">
+                            <i class="fas fa-users"></i> Manager
+                        </span>
+                        <span style="padding: 6px 12px; background: var(--brand-primary); color: var(--white); border-radius: 20px; font-size: 13px; font-weight: 600;">
+                            <i class="fas fa-user-tie"></i> HR
+                        </span>
+                    </div>
+                </div>
+
+                <p style="font-size: 14px; color: var(--neutral-600);">
+                    This employee inherits <strong>38 permissions</strong> from their assigned roles.
+                    <a href="edit_roles.php?id=145" style="color: var(--brand-primary);">Manage Roles</a>
+                </p>
+            </div>
+
+            <!-- Permission Overrides by Module -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-list"></i> Permission Overrides
+                </div>
+
+                <p style="font-size: 14px; color: var(--neutral-600); margin-bottom: 20px;">
+                    Select permissions to grant or revoke for this employee. Changes will be logged and require justification.
+                </p>
+
+                <!-- Appraisal Module -->
+                <div class="permission-module">
+                    <div class="module-header" onclick="toggleModule('appraisal')">
+                        <span><i class="fas fa-chart-line"></i> Appraisal Management (3 overrides)</span>
+                        <i class="fas fa-chevron-right module-toggle expanded"></i>
+                    </div>
+                    <div class="permission-list expanded" id="module-appraisal">
+                        <!-- Permission: cycles.close (Granted) -->
+                        <div class="permission-item granted">
+                            <div class="permission-icon granted">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="permission-details">
+                                <div class="permission-name">cycles.close - Close Appraisal Cycles</div>
+                                <div class="permission-description">
+                                    Allow user to force-close appraisal cycles
+                                </div>
+                            </div>
+                            <span class="permission-status status-granted">
+                                <i class="fas fa-plus-circle"></i> Granted
+                            </span>
+                            <div class="permission-actions">
+                                <button class="btn-small btn-remove" onclick="removeOverride('cycles.close')">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Permission: appraisal.review (Inherited) -->
+                        <div class="permission-item">
+                            <div class="permission-icon inherited">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="permission-details">
+                                <div class="permission-name">appraisal.review - Review Appraisals</div>
+                                <div class="permission-description">
+                                    Review and approve/reject appraisals
+                                </div>
+                            </div>
+                            <span class="permission-status status-inherited">
+                                <i class="fas fa-shield"></i> Inherited from HR
+                            </span>
+                            <div class="permission-actions">
+                                <button class="btn-small btn-revoke" onclick="showOverrideModal('appraisal.review', 'revoke')">
+                                    <i class="fas fa-ban"></i> Revoke
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Permission: appraisal.rate (Not Granted) -->
+                        <div class="permission-item">
+                            <div class="permission-icon">
+                                <i class="fas fa-times"></i>
+                            </div>
+                            <div class="permission-details">
+                                <div class="permission-name">appraisal.rate - Rate Employees</div>
+                                <div class="permission-description">
+                                    Rate employee performance (manager function)
+                                </div>
+                            </div>
+                            <span class="permission-status" style="background: var(--neutral-200); color: var(--neutral-600);">
+                                Not Granted
+                            </span>
+                            <div class="permission-actions">
+                                <button class="btn-small btn-grant" onclick="showOverrideModal('appraisal.rate', 'grant')">
+                                    <i class="fas fa-plus"></i> Grant
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Module -->
+                <div class="permission-module">
+                    <div class="module-header" onclick="toggleModule('admin')">
+                        <span><i class="fas fa-shield-alt"></i> Administration (1 override)</span>
+                        <i class="fas fa-chevron-right module-toggle"></i>
+                    </div>
+                    <div class="permission-list" id="module-admin">
+                        <!-- Permission: data.export (Granted Temporarily) -->
+                        <div class="permission-item granted">
+                            <div class="permission-icon granted">
+                                <i class="fas fa-check"></i>
+                            </div>
+                            <div class="permission-details">
+                                <div class="permission-name">data.export - Export Data</div>
+                                <div class="permission-description">
+                                    Export data to Excel/CSV (expires Dec 31, 2025)
+                                </div>
+                            </div>
+                            <span class="permission-status status-granted">
+                                <i class="fas fa-clock"></i> Temporary Grant
+                            </span>
+                            <div class="permission-actions">
+                                <button class="btn-small btn-remove" onclick="removeOverride('data.export')">
+                                    <i class="fas fa-trash"></i> Remove
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Goals Module -->
+                <div class="permission-module">
+                    <div class="module-header" onclick="toggleModule('goals')">
+                        <span><i class="fas fa-bullseye"></i> Goal Management (0 overrides)</span>
+                        <i class="fas fa-chevron-right module-toggle"></i>
+                    </div>
+                    <div class="permission-list" id="module-goals">
+                        <p style="font-size: 14px; color: var(--neutral-600); padding: 12px;">
+                            No permission overrides for this module. All permissions inherited from roles.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Override History -->
+            <div class="card">
+                <div class="card-header">
+                    <i class="fas fa-history"></i> Permission Override History
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Permission</th>
+                            <th>Action</th>
+                            <th>Reason</th>
+                            <th>Granted By</th>
+                            <th>Date</th>
+                            <th>Expires</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>data.export</strong></td>
+                            <td><span style="color: var(--success);"><i class="fas fa-plus-circle"></i> Grant</span></td>
+                            <td>Temporary access for annual report preparation</td>
+                            <td>Admin User</td>
+                            <td>Nov 5, 2025</td>
+                            <td>Dec 31, 2025</td>
+                        </tr>
+                        <tr>
+                            <td><strong>cycles.close</strong></td>
+                            <td><span style="color: var(--success);"><i class="fas fa-plus-circle"></i> Grant</span></td>
+                            <td>HR lead for Q4 appraisal cycle</td>
+                            <td>Admin User</td>
+                            <td>Oct 1, 2025</td>
+                            <td>-</td>
+                        </tr>
+                        <tr>
+                            <td><strong>employees.manage</strong></td>
+                            <td><span style="color: var(--error);"><i class="fas fa-minus-circle"></i> Revoke</span></td>
+                            <td>Role change - moved to different team</td>
+                            <td>Admin User</td>
+                            <td>Sep 20, 2025</td>
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grant/Revoke Modal -->
+    <div class="modal" id="overrideModal">
+        <div class="modal-content">
+            <div class="modal-header" id="modalTitle">
+                <i class="fas fa-plus-circle"></i> Grant Permission Override
+            </div>
+            <div class="modal-body">
+                <form id="overrideForm">
+                    <input type="hidden" id="override_permission" name="permission">
+                    <input type="hidden" id="override_type" name="type">
+
+                    <div class="form-group">
+                        <label>Permission</label>
+                        <input type="text" id="permission_display" disabled style="background: var(--neutral-100);">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="reason">Reason<span class="required">*</span></label>
+                        <textarea id="reason" name="reason" rows="3" placeholder="Mandatory justification for this override" required></textarea>
+                        <div class="form-hint">Explain why this permission override is needed</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="expires_at">Expiration Date (Optional)</label>
+                        <input type="date" id="expires_at" name="expires_at">
+                        <div class="form-hint">Leave blank for permanent override. Set a date for temporary access.</div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button class="btn btn-primary" onclick="submitOverride()">
+                    <i class="fas fa-save"></i> Save Override
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function toggleMenu(menuId) {
+            const menu = document.getElementById('menu-' + menuId);
+            const toggle = event.currentTarget.querySelector('.sidebar-menu-toggle');
+            menu.classList.toggle('expanded');
+            toggle.classList.toggle('expanded');
+        }
+
+        function toggleModule(moduleId) {
+            const moduleList = document.getElementById('module-' + moduleId);
+            const toggle = event.currentTarget.querySelector('.module-toggle');
+            moduleList.classList.toggle('expanded');
+            toggle.classList.toggle('expanded');
+        }
+
+        function showOverrideModal(permission, type) {
+            const modal = document.getElementById('overrideModal');
+            const modalTitle = document.getElementById('modalTitle');
+            const permissionInput = document.getElementById('override_permission');
+            const typeInput = document.getElementById('override_type');
+            const displayInput = document.getElementById('permission_display');
+
+            permissionInput.value = permission;
+            typeInput.value = type;
+            displayInput.value = permission;
+
+            if (type === 'grant') {
+                modalTitle.innerHTML = '<i class="fas fa-plus-circle"></i> Grant Permission Override';
+            } else {
+                modalTitle.innerHTML = '<i class="fas fa-ban"></i> Revoke Permission Override';
+            }
+
+            modal.classList.add('show');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('overrideModal');
+            modal.classList.remove('show');
+            document.getElementById('overrideForm').reset();
+        }
+
+        function submitOverride() {
+            const form = document.getElementById('overrideForm');
+            if (form.checkValidity()) {
+                // Submit form via AJAX in production
+                alert('Permission override saved successfully!');
+                closeModal();
+                location.reload(); // Reload to show updated permissions
+            } else {
+                form.reportValidity();
+            }
+        }
+
+        function removeOverride(permission) {
+            if (confirm('Are you sure you want to remove this permission override for ' + permission + '?')) {
+                // Remove override via AJAX in production
+                alert('Permission override removed successfully!');
+                location.reload();
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('overrideModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModal();
+            }
+        });
+    </script>
+</body>
+</html>

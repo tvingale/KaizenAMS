@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Self Assessment - AMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Kaizen Design Tokens */
+        :root {
+            --brand-primary: #C53A3A;
+            --brand-primary-dark: #A72E2E;
+            --brand-primary-hover: #8B2A2A;
+            --neutral-100: #F6F7F8;
+            --neutral-200: #EBEDEF;
+            --neutral-300: #E6E9EC;
+            --neutral-400: #D1D5DB;
+            --neutral-600: #6B7280;
+            --neutral-700: #4B5563;
+            --text-default: #111827;
+            --white: #FFFFFF;
+
+            --success: #16A34A;
+            --success-light: #DCFCE7;
+            --warning: #F59E0B;
+            --warning-light: #FEF3C7;
+            --error: #DC2626;
+            --error-light: #FEE2E2;
+            --info: #2563EB;
+            --info-light: #DBEAFE;
+
+            --radius-sm: 6px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --radius-xl: 16px;
+            --shadow-soft: 0 6px 18px rgba(16,24,40,0.06);
+            --shadow-medium: 0 8px 24px rgba(16,24,40,0.12);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+            color: var(--text-default);
+            background: var(--neutral-100);
+            line-height: 1.5;
+            font-size: 16px;
+        }
+
+        /* Top Navigation Bar */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+        }
+
+        .sidebar-toggle {
+            background: transparent;
+            border: none;
+            color: var(--text-default);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 12px;
+            margin-right: 12px;
+            border-radius: var(--radius-md);
+            transition: background 0.2s;
+        }
+
+        .sidebar-toggle:hover { background: var(--neutral-200); }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--text-default);
+            text-decoration: none;
+        }
+
+        .navbar-logo { height: 36px; width: auto; }
+
+        .navbar-nav {
+            margin-left: auto;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-link {
+            color: var(--text-default);
+            text-decoration: none;
+            padding: 8px 12px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-link:hover { background: var(--neutral-200); }
+
+        /* Left Sidebar */
+        .left-sidebar {
+            position: fixed;
+            left: 0;
+            top: 60px;
+            bottom: 0;
+            width: 240px;
+            background: var(--white);
+            box-shadow: var(--shadow-soft);
+            overflow-y: auto;
+            padding: 16px;
+            transition: transform 0.3s ease;
+            z-index: 999;
+        }
+
+        .left-sidebar.collapsed { transform: translateX(-240px); }
+
+        .sidebar-nav-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            color: var(--text-default);
+            text-decoration: none;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .sidebar-nav-item:hover {
+            background: var(--neutral-100);
+            text-decoration: none;
+        }
+
+        .sidebar-nav-item.active {
+            background: var(--neutral-300);
+            font-weight: 600;
+        }
+
+        .sidebar-nav-item i { width: 20px; text-align: center; }
+
+        /* Main Content */
+        .main-content {
+            margin-left: 240px;
+            margin-top: 60px;
+            transition: margin-left 0.3s ease;
+            min-height: calc(100vh - 60px);
+        }
+
+        .main-content.expanded { margin-left: 0; }
+
+        .page-header {
+            background: var(--white);
+            padding: 24px 20px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .page-header h1 {
+            margin: 0 0 8px 0;
+            font-size: 28px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .breadcrumb {
+            display: flex;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--neutral-600);
+            list-style: none;
+        }
+
+        .breadcrumb a {
+            color: var(--brand-primary);
+            text-decoration: none;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px 40px;
+        }
+
+        /* Employee Info Banner */
+        .employee-banner {
+            background: linear-gradient(135deg, var(--brand-primary) 0%, var(--brand-primary-dark) 100%);
+            color: var(--white);
+            padding: 20px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .employee-avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--white);
+            color: var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .employee-info h2 {
+            margin: 0 0 4px 0;
+            font-size: 22px;
+        }
+
+        .employee-meta {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Progress Indicator */
+        .progress-indicator {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .progress-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 12px;
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-md);
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--brand-primary);
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: var(--neutral-600);
+            margin-top: 4px;
+        }
+
+        .progress-bar-container {
+            background: var(--neutral-200);
+            height: 8px;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            background: var(--success);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            box-shadow: var(--shadow-soft);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin: -20px -20px 20px;
+            padding: 16px 20px;
+            background: var(--neutral-100);
+            border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+            border-bottom: 2px solid var(--brand-primary);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: start;
+            gap: 12px;
+        }
+
+        .alert-warning {
+            background: var(--warning-light);
+            border-left: 4px solid var(--warning);
+        }
+
+        .alert-info {
+            background: var(--info-light);
+            border-left: 4px solid var(--info);
+        }
+
+        /* Goal Rating */
+        .goal-item {
+            border: 2px solid var(--neutral-300);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            margin-bottom: 16px;
+            background: var(--white);
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+
+        .goal-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-default);
+            flex: 1;
+        }
+
+        .goal-weightage {
+            background: var(--brand-primary);
+            color: var(--white);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .goal-description {
+            color: var(--neutral-600);
+            font-size: 14px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+
+        .rating-section {
+            border-top: 1px solid var(--neutral-300);
+            padding-top: 16px;
+        }
+
+        .rating-label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .rating-buttons {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .rating-btn {
+            flex: 1;
+            padding: 12px 8px;
+            border: 2px solid var(--neutral-300);
+            background: var(--white);
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        .rating-btn:hover {
+            border-color: var(--brand-primary);
+            background: rgba(197, 58, 58, 0.05);
+        }
+
+        .rating-btn.selected {
+            border-color: var(--brand-primary);
+            background: var(--brand-primary);
+            color: var(--white);
+            font-weight: 600;
+        }
+
+        .rating-value {
+            font-size: 18px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .rating-text {
+            font-size: 11px;
+            display: block;
+            margin-top: 2px;
+        }
+
+        /* Form Controls */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 8px;
+            display: block;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--brand-primary);
+            box-shadow: 0 0 0 3px rgba(197, 58, 58, 0.1);
+        }
+
+        textarea.form-control {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .form-text {
+            font-size: 12px;
+            color: var(--neutral-600);
+            margin-top: 4px;
+        }
+
+        .required-indicator {
+            color: var(--error);
+            margin-left: 4px;
+        }
+
+        /* Document Upload Section */
+        .upload-section {
+            border: 2px dashed var(--neutral-300);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            text-align: center;
+            background: var(--neutral-100);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .upload-section:hover {
+            border-color: var(--brand-primary);
+            background: rgba(197, 58, 58, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            color: var(--neutral-400);
+            margin-bottom: 12px;
+        }
+
+        .uploaded-files {
+            margin-top: 16px;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px;
+            background: var(--white);
+            border: 1px solid var(--neutral-300);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+        }
+
+        .file-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .file-icon {
+            font-size: 24px;
+            color: var(--brand-primary);
+        }
+
+        .file-name {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .file-size {
+            font-size: 12px;
+            color: var(--neutral-600);
+        }
+
+        .remove-file {
+            background: transparent;
+            border: none;
+            color: var(--error);
+            cursor: pointer;
+            font-size: 18px;
+            padding: 4px 8px;
+            border-radius: var(--radius-md);
+            transition: all 0.2s;
+        }
+
+        .remove-file:hover {
+            background: var(--error-light);
+        }
+
+        /* Buttons */
+        .btn {
+            border: 0;
+            cursor: pointer;
+            border-radius: var(--radius-lg);
+            padding: 12px 20px;
+            font-weight: 600;
+            font-size: 16px;
+            box-shadow: var(--shadow-soft);
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:focus {
+            outline: 3px solid rgba(197, 58, 58, 0.25);
+        }
+
+        .btn-primary {
+            background: var(--brand-primary);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background: var(--brand-primary-dark);
+        }
+
+        .btn-primary:disabled {
+            background: var(--neutral-400);
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--white);
+            color: var(--text-default);
+            border: 1px solid var(--neutral-300);
+        }
+
+        .btn-secondary:hover {
+            background: var(--neutral-100);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: var(--white);
+        }
+
+        .btn-success:hover {
+            background: #15803D;
+        }
+
+        /* Form Footer */
+        .form-footer {
+            background: var(--neutral-100);
+            padding: 20px;
+            margin: 20px -20px -20px;
+            border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+            border-top: 1px solid var(--neutral-300);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show { display: flex; }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: var(--radius-xl);
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: var(--shadow-medium);
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .modal-body {
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        @media (max-width: 768px) {
+            .left-sidebar { transform: translateX(-240px); }
+            .left-sidebar.show { transform: translateX(0); }
+            .main-content { margin-left: 0; }
+        }
+
+        .d-none { display: none; }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation Bar -->
+    <nav class="navbar">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+            <i class="fas fa-bars"></i>
+        </button>
+
+        <a href="../dashboard.php" class="navbar-brand">
+            <img src="../assets/images/kaizenflowlogo.png" alt="KaizenFlow" class="navbar-logo">
+            Appraisal Management System
+        </a>
+
+        <div class="navbar-nav">
+            <a href="../notifications/list.php" class="nav-link" title="Notifications">
+                <i class="fas fa-bell"></i>
+            </a>
+
+            <div class="user-dropdown">
+                <a href="#" class="nav-link">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Amit Patel (Employee)</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Left Sidebar -->
+    <div class="left-sidebar" id="leftSidebar">
+        <a href="../dashboard.php" class="sidebar-nav-item">
+            <i class="fas fa-gauge"></i> Dashboard
+        </a>
+
+        <a href="../appraisals/my_appraisal.php" class="sidebar-nav-item active">
+            <i class="fas fa-chart-line"></i> My Appraisal
+        </a>
+
+        <a href="../appraisals/my_goals.php" class="sidebar-nav-item">
+            <i class="fas fa-bullseye"></i> My Goals
+        </a>
+
+        <a href="../reports/my_performance.php" class="sidebar-nav-item">
+            <i class="fas fa-chart-bar"></i> My Performance
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="page-header">
+            <div class="container">
+                <h1>
+                    <i class="fas fa-edit" style="color: var(--brand-primary);"></i>
+                    Self Assessment
+                </h1>
+                <nav>
+                    <ol class="breadcrumb">
+                        <li><a href="../dashboard.php">Dashboard</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li><a href="my_appraisal.php">My Appraisal</a></li>
+                        <li><i class="fas fa-chevron-right" style="font-size: 10px;"></i></li>
+                        <li>Self Assessment</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+
+        <div class="container">
+            <!-- Employee Info Banner -->
+            <div class="employee-banner">
+                <div class="employee-avatar">AP</div>
+                <div class="employee-info">
+                    <h2>Amit Patel</h2>
+                    <div class="employee-meta">
+                        <i class="fas fa-id-badge"></i> EMP-312 &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-briefcase"></i> Software Engineer &nbsp;&nbsp;|&nbsp;&nbsp;
+                        <i class="fas fa-calendar-alt"></i> Annual Appraisal 2025
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Indicator -->
+            <div class="progress-indicator">
+                <div class="progress-header">
+                    <i class="fas fa-tasks"></i>
+                    Self Assessment Progress
+                </div>
+                <div class="progress-stats">
+                    <div class="stat-item">
+                        <div class="stat-number">3/5</div>
+                        <div class="stat-label">Goals Rated</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">2/3</div>
+                        <div class="stat-label">Competencies Rated</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">2</div>
+                        <div class="stat-label">Documents Uploaded</div>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" style="width: 62.5%;"></div>
+                </div>
+            </div>
+
+            <!-- Warning Alert -->
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i>
+                <div>
+                    <strong>Important:</strong> Once you submit this self-assessment, your goals will be LOCKED permanently and cannot be changed by your manager. Please ensure all ratings are accurate before submitting.
+                </div>
+            </div>
+
+            <!-- Info Alert -->
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    You can save your progress as draft and return later. Your work will be saved automatically.
+                </div>
+            </div>
+
+            <form id="selfAssessmentForm" method="POST" action="self_assess.php" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="<?php echo $_SESSION['csrf_token']; ?>">
+                <input type="hidden" name="appraisal_id" value="312">
+
+                <!-- Goals Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <span><i class="fas fa-bullseye"></i> Rate Your Goals</span>
+                        <span style="font-size: 14px; font-weight: 500; color: var(--neutral-600);">Comments are optional</span>
+                    </div>
+
+                    <!-- Goal 1 -->
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">1. Develop New Customer Portal Module</div>
+                            <div class="goal-weightage">25% Weight</div>
+                        </div>
+                        <div class="goal-description">
+                            Design and implement a customer self-service portal with authentication, profile management, and order tracking features. Complete by Q2 2025.
+                        </div>
+                        <div class="rating-section">
+                            <div class="rating-label">Your Rating:</div>
+                            <div class="rating-buttons">
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_1', 1)">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-text">Poor</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_1', 2)">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-text">Below</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_1', 3)">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-text">Meets</span>
+                                </button>
+                                <button type="button" class="rating-btn selected" onclick="selectRating('goal_1', 4)">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-text">Exceeds</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_1', 5)">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-text">Outstanding</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="goal_ratings[1][rating]" id="goal_1_rating" value="4">
+                            <div class="form-group">
+                                <label class="form-label">Comments (Optional):</label>
+                                <textarea class="form-control" name="goal_ratings[1][comments]" placeholder="Provide details about your achievement...">Completed all features ahead of schedule. Implemented additional security features and integrated with payment gateway.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Goal 2 -->
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">2. Improve Code Review Process</div>
+                            <div class="goal-weightage">15% Weight</div>
+                        </div>
+                        <div class="goal-description">
+                            Establish code review guidelines and conduct minimum 10 code reviews per month. Reduce code quality issues by 30%.
+                        </div>
+                        <div class="rating-section">
+                            <div class="rating-label">Your Rating:</div>
+                            <div class="rating-buttons">
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_2', 1)">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-text">Poor</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_2', 2)">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-text">Below</span>
+                                </button>
+                                <button type="button" class="rating-btn selected" onclick="selectRating('goal_2', 3)">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-text">Meets</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_2', 4)">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-text">Exceeds</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_2', 5)">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-text">Outstanding</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="goal_ratings[2][rating]" id="goal_2_rating" value="3">
+                            <div class="form-group">
+                                <label class="form-label">Comments (Optional):</label>
+                                <textarea class="form-control" name="goal_ratings[2][comments]" placeholder="Provide details about your achievement...">Conducted average 12 code reviews per month. Created detailed review checklist.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Goal 3 (Not rated yet) -->
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">3. Mentor Junior Developers</div>
+                            <div class="goal-weightage">20% Weight</div>
+                        </div>
+                        <div class="goal-description">
+                            Provide weekly mentoring sessions to 2 junior developers. Help them complete 3 major tasks independently.
+                        </div>
+                        <div class="rating-section">
+                            <div class="rating-label">Your Rating:</div>
+                            <div class="rating-buttons">
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_3', 1)">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-text">Poor</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_3', 2)">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-text">Below</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_3', 3)">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-text">Meets</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_3', 4)">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-text">Exceeds</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('goal_3', 5)">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-text">Outstanding</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="goal_ratings[3][rating]" id="goal_3_rating" value="">
+                            <div class="form-group">
+                                <label class="form-label">Comments (Optional):</label>
+                                <textarea class="form-control" name="goal_ratings[3][comments]" placeholder="Provide details about your achievement..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Competencies Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <span><i class="fas fa-star"></i> Rate Your Competencies</span>
+                        <span style="font-size: 14px; font-weight: 500; color: var(--error);">Comments are REQUIRED</span>
+                    </div>
+
+                    <!-- Competency 1 -->
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">Problem Solving</div>
+                            <div style="background: var(--info); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Technical</div>
+                        </div>
+                        <div class="goal-description">
+                            Ability to analyze complex problems, identify root causes, and develop effective solutions.
+                        </div>
+                        <div class="rating-section">
+                            <div class="rating-label">Your Rating:</div>
+                            <div class="rating-buttons">
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_1', 1)">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-text">Poor</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_1', 2)">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-text">Below</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_1', 3)">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-text">Meets</span>
+                                </button>
+                                <button type="button" class="rating-btn selected" onclick="selectRating('comp_1', 4)">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-text">Exceeds</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_1', 5)">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-text">Outstanding</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="competency_ratings[1][rating]" id="comp_1_rating" value="4">
+                            <div class="form-group">
+                                <label class="form-label">Comments <span class="required-indicator">*</span>:</label>
+                                <textarea class="form-control" name="competency_ratings[1][comments]" required placeholder="Provide specific examples...">Successfully debugged critical production issues and implemented long-term solutions. Created troubleshooting documentation.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Competency 2 -->
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">Code Quality</div>
+                            <div style="background: var(--info); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Technical</div>
+                        </div>
+                        <div class="goal-description">
+                            Write clean, maintainable, well-documented code following best practices.
+                        </div>
+                        <div class="rating-section">
+                            <div class="rating-label">Your Rating:</div>
+                            <div class="rating-buttons">
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_2', 1)">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-text">Poor</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_2', 2)">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-text">Below</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_2', 3)">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-text">Meets</span>
+                                </button>
+                                <button type="button" class="rating-btn selected" onclick="selectRating('comp_2', 4)">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-text">Exceeds</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_2', 5)">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-text">Outstanding</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="competency_ratings[2][rating]" id="comp_2_rating" value="4">
+                            <div class="form-group">
+                                <label class="form-label">Comments <span class="required-indicator">*</span>:</label>
+                                <textarea class="form-control" name="competency_ratings[2][comments]" required placeholder="Provide specific examples...">Consistently write well-structured code with comprehensive documentation. Code review feedback has been minimal.</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Competency 3 (Not rated) -->
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-title">Teamwork</div>
+                            <div style="background: var(--success); color: var(--white); padding: 4px 12px; border-radius: 20px; font-size: 13px; font-weight: 600;">Behavioral</div>
+                        </div>
+                        <div class="goal-description">
+                            Work collaboratively with team members, share knowledge, support team goals.
+                        </div>
+                        <div class="rating-section">
+                            <div class="rating-label">Your Rating:</div>
+                            <div class="rating-buttons">
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_3', 1)">
+                                    <span class="rating-value">1</span>
+                                    <span class="rating-text">Poor</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_3', 2)">
+                                    <span class="rating-value">2</span>
+                                    <span class="rating-text">Below</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_3', 3)">
+                                    <span class="rating-value">3</span>
+                                    <span class="rating-text">Meets</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_3', 4)">
+                                    <span class="rating-value">4</span>
+                                    <span class="rating-text">Exceeds</span>
+                                </button>
+                                <button type="button" class="rating-btn" onclick="selectRating('comp_3', 5)">
+                                    <span class="rating-value">5</span>
+                                    <span class="rating-text">Outstanding</span>
+                                </button>
+                            </div>
+                            <input type="hidden" name="competency_ratings[3][rating]" id="comp_3_rating" value="">
+                            <div class="form-group">
+                                <label class="form-label">Comments <span class="required-indicator">*</span>:</label>
+                                <textarea class="form-control" name="competency_ratings[3][comments]" required placeholder="Provide specific examples..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Document Upload Section -->
+                <div class="card">
+                    <div class="card-header">
+                        <span><i class="fas fa-paperclip"></i> Supporting Documents</span>
+                        <span style="font-size: 14px; font-weight: 500; color: var(--neutral-600);">Max 20 files, 10MB each</span>
+                    </div>
+
+                    <div class="upload-section" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon"><i class="fas fa-cloud-upload-alt"></i></div>
+                        <div style="font-weight: 600; margin-bottom: 4px;">Click to upload documents</div>
+                        <div style="font-size: 13px; color: var(--neutral-600);">
+                            PDF, DOC, DOCX, XLS, XLSX, CSV, JPG, PNG, PPT, PPTX
+                        </div>
+                    </div>
+
+                    <input type="file" id="fileInput" name="documents[]" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.jpg,.jpeg,.png,.ppt,.pptx" style="display: none;" onchange="handleFileUpload(event)">
+
+                    <div class="uploaded-files" id="uploadedFiles">
+                        <!-- File 1 -->
+                        <div class="file-item">
+                            <div class="file-info">
+                                <i class="fas fa-file-pdf file-icon"></i>
+                                <div>
+                                    <div class="file-name">Customer Portal Project Report.pdf</div>
+                                    <div class="file-size">2.4 MB</div>
+                                </div>
+                            </div>
+                            <button type="button" class="remove-file" onclick="removeFile(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+
+                        <!-- File 2 -->
+                        <div class="file-item">
+                            <div class="file-info">
+                                <i class="fas fa-file-excel file-icon" style="color: var(--success);"></i>
+                                <div>
+                                    <div class="file-name">Code Review Metrics.xlsx</div>
+                                    <div class="file-size">1.1 MB</div>
+                                </div>
+                            </div>
+                            <button type="button" class="remove-file" onclick="removeFile(this)">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Form Actions -->
+                <div class="card">
+                    <div class="form-footer">
+                        <div style="font-size: 14px; color: var(--neutral-600);">
+                            <i class="fas fa-info-circle"></i>
+                            Your progress is saved automatically
+                        </div>
+                        <div style="display: flex; gap: 12px;">
+                            <button type="button" class="btn btn-secondary" onclick="saveDraft()">
+                                <i class="fas fa-save"></i> Save as Draft
+                            </button>
+                            <button type="button" class="btn btn-success" onclick="showSubmitModal()">
+                                <i class="fas fa-check-circle"></i> Submit Self Assessment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="submitModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <i class="fas fa-exclamation-triangle" style="color: var(--warning);"></i>
+                Confirm Submission
+            </div>
+            <div class="modal-body">
+                <p><strong>Important: Once you submit, the following will happen:</strong></p>
+                <ul style="margin: 12px 0; padding-left: 20px;">
+                    <li>Your goals will be LOCKED permanently</li>
+                    <li>Your manager cannot change your goals anymore</li>
+                    <li>You cannot edit this self-assessment</li>
+                    <li>Your manager will be notified to rate your performance</li>
+                </ul>
+                <p>Are you sure you want to submit?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeSubmitModal()">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+                <button type="button" class="btn btn-success" onclick="submitForm()">
+                    <i class="fas fa-check-circle"></i> Yes, Submit
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleSidebar() {
+            const sidebar = document.getElementById('leftSidebar');
+            const mainContent = document.getElementById('mainContent');
+            sidebar.classList.toggle('collapsed');
+            mainContent.classList.toggle('expanded');
+        }
+
+        function selectRating(itemId, rating) {
+            // Update all rating buttons for this item
+            const parent = document.getElementById(itemId + '_rating').closest('.rating-section');
+            const buttons = parent.querySelectorAll('.rating-btn');
+            buttons.forEach((btn, index) => {
+                if (index + 1 === rating) {
+                    btn.classList.add('selected');
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+
+            // Update hidden input
+            document.getElementById(itemId + '_rating').value = rating;
+
+            // Update progress
+            updateProgress();
+        }
+
+        function updateProgress() {
+            // Count rated goals
+            const goalRatings = document.querySelectorAll('input[name^="goal_ratings"][name$="[rating]"]');
+            let goalsRated = 0;
+            goalRatings.forEach(input => {
+                if (input.value !== '') goalsRated++;
+            });
+
+            // Count rated competencies
+            const compRatings = document.querySelectorAll('input[name^="competency_ratings"][name$="[rating]"]');
+            let compsRated = 0;
+            compRatings.forEach(input => {
+                if (input.value !== '') compsRated++;
+            });
+
+            // Update stats
+            document.querySelector('.stat-item:nth-child(1) .stat-number').textContent = goalsRated + '/' + goalRatings.length;
+            document.querySelector('.stat-item:nth-child(2) .stat-number').textContent = compsRated + '/' + compRatings.length;
+
+            // Update progress bar
+            const totalItems = goalRatings.length + compRatings.length;
+            const ratedItems = goalsRated + compsRated;
+            const percentage = (ratedItems / totalItems) * 100;
+            document.querySelector('.progress-bar').style.width = percentage + '%';
+        }
+
+        function handleFileUpload(event) {
+            const files = event.target.files;
+            const uploadedFiles = document.getElementById('uploadedFiles');
+
+            // Validate file count
+            const currentFiles = uploadedFiles.querySelectorAll('.file-item').length;
+            if (currentFiles + files.length > 20) {
+                alert('Maximum 20 files allowed');
+                return;
+            }
+
+            // Add new files
+            Array.from(files).forEach(file => {
+                // Validate file size (10MB)
+                if (file.size > 10 * 1024 * 1024) {
+                    alert('File ' + file.name + ' exceeds 10MB limit');
+                    return;
+                }
+
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+
+                // Get file icon
+                const ext = file.name.split('.').pop().toLowerCase();
+                let iconClass = 'fa-file';
+                let iconColor = 'var(--brand-primary)';
+
+                if (['pdf'].includes(ext)) {
+                    iconClass = 'fa-file-pdf';
+                } else if (['doc', 'docx'].includes(ext)) {
+                    iconClass = 'fa-file-word';
+                    iconColor = 'var(--info)';
+                } else if (['xls', 'xlsx', 'csv'].includes(ext)) {
+                    iconClass = 'fa-file-excel';
+                    iconColor = 'var(--success)';
+                } else if (['ppt', 'pptx'].includes(ext)) {
+                    iconClass = 'fa-file-powerpoint';
+                    iconColor = 'var(--warning)';
+                } else if (['jpg', 'jpeg', 'png'].includes(ext)) {
+                    iconClass = 'fa-file-image';
+                }
+
+                fileItem.innerHTML = `
+                    <div class="file-info">
+                        <i class="fas ${iconClass} file-icon" style="color: ${iconColor};"></i>
+                        <div>
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${(file.size / (1024 * 1024)).toFixed(2)} MB</div>
+                        </div>
+                    </div>
+                    <button type="button" class="remove-file" onclick="removeFile(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+
+                uploadedFiles.appendChild(fileItem);
+            });
+
+            // Update file count
+            updateFileCount();
+        }
+
+        function removeFile(button) {
+            button.closest('.file-item').remove();
+            updateFileCount();
+        }
+
+        function updateFileCount() {
+            const count = document.querySelectorAll('.file-item').length;
+            document.querySelector('.stat-item:nth-child(3) .stat-number').textContent = count;
+        }
+
+        function saveDraft() {
+            // Submit form with draft flag
+            const form = document.getElementById('selfAssessmentForm');
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'save_draft';
+            input.value = '1';
+            form.appendChild(input);
+            form.submit();
+        }
+
+        function showSubmitModal() {
+            // Validate all goals are rated
+            const goalRatings = document.querySelectorAll('input[name^="goal_ratings"][name$="[rating]"]');
+            let allGoalsRated = true;
+            goalRatings.forEach(input => {
+                if (input.value === '') allGoalsRated = false;
+            });
+
+            if (!allGoalsRated) {
+                alert('Please rate all goals before submitting.');
+                return;
+            }
+
+            // Validate all competencies are rated
+            const compRatings = document.querySelectorAll('input[name^="competency_ratings"][name$="[rating]"]');
+            let allCompsRated = true;
+            compRatings.forEach(input => {
+                if (input.value === '') allCompsRated = false;
+            });
+
+            if (!allCompsRated) {
+                alert('Please rate all competencies before submitting.');
+                return;
+            }
+
+            // Validate competency comments
+            const compComments = document.querySelectorAll('textarea[name^="competency_ratings"][name$="[comments]"]');
+            let allCompsCommented = true;
+            compComments.forEach(textarea => {
+                if (textarea.value.trim() === '') allCompsCommented = false;
+            });
+
+            if (!allCompsCommented) {
+                alert('Please provide comments for all competencies. Comments are mandatory.');
+                return;
+            }
+
+            // Show modal
+            document.getElementById('submitModal').classList.add('show');
+        }
+
+        function closeSubmitModal() {
+            document.getElementById('submitModal').classList.remove('show');
+        }
+
+        function submitForm() {
+            document.getElementById('selfAssessmentForm').submit();
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            updateProgress();
+            updateFileCount();
+        });
+    </script>
+</body>
+</html>

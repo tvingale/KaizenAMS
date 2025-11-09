@@ -1,0 +1,704 @@
+# KaizenIMS PHP File Structure Framework
+**Version:** 1.0
+**Date:** 2025-11-03
+**Purpose:** Standardized file organization framework for all PHP files in KaizenIMS
+
+---
+
+## Table of Contents
+1. [Overview](#overview)
+2. [Framework Types](#framework-types)
+3. [User-Facing Files Framework](#user-facing-files-framework)
+4. [Non-User-Facing Files Framework](#non-user-facing-files-framework)
+5. [File Naming Conventions](#file-naming-conventions)
+6. [Implementation Checklist](#implementation-checklist)
+7. [Agent Automation Rules](#agent-automation-rules)
+
+---
+
+## Overview
+
+This framework establishes a **mandatory** file structure pattern for all PHP files in KaizenIMS, ensuring:
+- **Maintainability**: Files stay under 500 lines for better AI/developer comprehension
+- **Separation of Concerns**: Logic, presentation, and styling are separated
+- **Consistency**: All files follow the same pattern regardless of size
+- **Testability**: Business logic can be unit tested independently
+- **Performance**: CSS/JS can be cached by browsers
+
+### Core Principle
+**Every file must be split into components, even if it's currently small.** This prevents technical debt and ensures consistency across the codebase.
+
+---
+
+## Framework Types
+
+### Type 1: User-Facing Files
+Files that render HTML pages for end users (pages accessed via browser).
+
+**Examples:** `issue_view.php`, `rca/create.php`, `8d/list.php`, `dashboard.php`
+
+### Type 2: Non-User-Facing Files
+Files that don't render full pages (API endpoints, helpers, utilities, includes).
+
+**Examples:** `api/user_search.php`, `includes/AccessControl.php`, `includes/UserHelper.php`
+
+---
+
+## User-Facing Files Framework
+
+### Mandatory 4-Component Structure
+
+Every user-facing PHP file **MUST** be split into exactly 4 components:
+
+```
+Component 1: Controller (src/{module}/{action}.php)
+Component 2: Logic Class (src/includes/logic/{Module}{Action}Logic.php)
+Component 3: View Template (src/includes/views/{module}_{action}.php)
+Component 4: CSS Stylesheet (src/includes/styles/{module}_{action}.css)
+```
+
+### Component 1: Controller File
+**Location:** `src/{module}/{action}.php` (e.g., `src/rca/create.php`)
+**Purpose:** Routing, authentication, permission checks, and orchestration
+**Max Lines:** 150 lines
+
+**Mandatory Structure:**
+```php
+<?php
+/**
+ * KaizenIMS - {Module} {Action} (Controller)
+ * {Brief description of page purpose}
+ */
+
+// 1. DEPENDENCIES (lines 7-15)
+require_once '{path}/config.php';
+require_once '{path}/includes/database.php';
+require_once '{path}/includes/kaizen_sso.php';
+require_once '{path}/includes/AccessControl.php';
+require_once '{path}/includes/UserHelper.php';
+require_once '{path}/includes/logic/{Module}{Action}Logic.php';
+
+// 2. AUTHENTICATION (lines 16-30)
+$sso = new KaizenSSO([
+    'auth_domain' => KAIZEN_AUTH_URL,
+    'app_id' => KAIZEN_APP_ID,
+    'app_secret' => KAIZEN_APP_SECRET
+]);
+
+if (!$sso->isAuthenticated()) {
+    header('Location: {path}/sso.php');
+    exit;
+}
+
+$user = $sso->getUserInfo();
+$db = getDB();
+
+// 3. AUTHORIZATION (lines 31-40)
+$accessControl = AccessControl::requireAccess();
+
+if (!$accessControl->hasPermission('{module}.{action}')) {
+    header('Location: {path}/dashboard.php?error=access_denied');
+    exit;
+}
+
+// 4. HELPERS (lines 41-45)
+$userHelper = new UserHelper();
+
+// 5. FORM HANDLING (lines 46-70) - Optional, only for create/edit pages
+$message = '';
+$messageType = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $logic = new {Module}{Action}Logic($db, $user);
+    $result = $logic->handleFormSubmission($_POST);
+
+    if ($result['success']) {
+        header("Location: {redirect_url}");
+        exit;
+    } else {
+        $message = $result['error'];
+        $messageType = 'danger';
+    }
+}
+
+// 6. DATA FETCHING (lines 71-110)
+$logic = new {Module}{Action}Logic($db, $user);
+$viewData = $logic->get{Module}{Action}Data($id);
+
+// Fetch user details if needed
+if (!empty($viewData['userIds'])) {
+    $bulkResult = $userHelper->getUsersByIds($viewData['userIds']);
+    // Process user data
+}
+
+// 7. PAGE SETUP (lines 111-115)
+$pageTitle = '{Page Title}';
+
+// 8. RENDER (lines 116-120)
+require_once '{path}/includes/header.php';
+require_once '{path}/includes/views/{module}_{action}.php';
+require_once '{path}/includes/footer.php';
+```
+
+**Rules:**
+- NO business logic in controller (move to Logic class)
+- NO HTML in controller (move to View)
+- NO CSS in controller (move to stylesheet)
+- NO direct database queries (use Logic class methods)
+- Paths must follow `IMPORTANT_PATH_STRUCTURE.md`
+
+---
+
+### Component 2: Logic Class
+**Location:** `src/includes/logic/{Module}{Action}Logic.php` (e.g., `RCACreateLogic.php`)
+**Purpose:** Business logic, database queries, data processing
+**Max Lines:** 500 lines
+
+**Mandatory Structure:**
+```php
+<?php
+/**
+ * {Module}{Action}Logic - Business Logic for {Module} {Action} Page
+ * Handles {description of what this logic does}
+ */
+
+class {Module}{Action}Logic {
+    private $db;
+    private $user;
+
+    // CONSTRUCTOR (lines 11-15)
+    public function __construct($db, $user = null) {
+        $this->db = $db;
+        $this->user = $user;
+    }
+
+    // PUBLIC METHODS (lines 17-100) - Main entry points called by controller
+    /**
+     * Get all data needed for the view
+     * @param int $id
+     * @return array Associative array of view data
+     */
+    public function get{Module}{Action}Data($id) {
+        return [
+            'mainData' => $this->fetchMainData($id),
+            'relatedData' => $this->fetchRelatedData($id),
+            'computedValues' => $this->computeValues()
+        ];
+    }
+
+    /**
+     * Handle form submission
+     * @param array $postData
+     * @return array ['success' => bool, 'error' => string|null, 'data' => mixed]
+     */
+    public function handleFormSubmission($postData) {
+        try {
+            // Validate input
+            $this->validateInput($postData);
+
+            // Process data
+            $result = $this->processData($postData);
+
+            return [
+                'success' => true,
+                'error' => null,
+                'data' => $result
+            ];
+        } catch (Exception $e) {
+            return [
+                'success' => false,
+                'error' => $e->getMessage(),
+                'data' => null
+            ];
+        }
+    }
+
+    // PRIVATE METHODS (lines 101-400) - Internal helper methods
+    /**
+     * Fetch main data from database
+     * @param int $id
+     * @return array|false
+     */
+    private function fetchMainData($id) {
+        $stmt = $this->db->prepare("
+            SELECT * FROM table_name WHERE id = ? AND deleted_at IS NULL
+        ");
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    // STATIC HELPER METHODS (lines 401-500) - Pure functions for formatting/display
+    /**
+     * Format value for display
+     * @param mixed $value
+     * @return string
+     */
+    public static function formatValue($value) {
+        return htmlspecialchars($value);
+    }
+}
+```
+
+**Rules:**
+- All database queries go here (NOT in controller)
+- Return structured arrays from public methods
+- Use try-catch for error handling
+- Static helpers for pure functions (no state dependencies)
+- Document @param and @return types
+- Keep methods under 50 lines (split if larger)
+
+---
+
+### Component 3: View Template
+**Location:** `src/includes/views/{module}_{action}.php` (e.g., `rca_create.php`)
+**Purpose:** HTML structure and presentation logic
+**Max Lines:** 500 lines
+
+**Mandatory Structure:**
+```php
+<?php
+/**
+ * {Module} {Action} View Template
+ * {Brief description of what this view displays}
+ *
+ * Required variables:
+ * @var array $viewData - Main data array from logic class
+ * @var object $accessControl - AccessControl instance for permission checks
+ * @var string $message - Optional success/error message
+ * @var string $messageType - Optional alert type ('success'|'danger')
+ * @var array $allUsers - Optional user list
+ */
+?>
+
+<!-- Load page-specific styles -->
+<link rel="stylesheet" href="{path}/includes/styles/{module}_{action}.css">
+
+<div class="main-content">
+<div class="container">
+    <!-- Breadcrumb -->
+    <div class="breadcrumb">
+        <a href="{path}/dashboard.php"><i class="fa-solid fa-house"></i> Dashboard</a>
+        <span style="margin: 0 8px;">/</span>
+        <a href="list.php">{Module}s</a>
+        <span style="margin: 0 8px;">/</span>
+        <span>{Action}</span>
+    </div>
+
+    <!-- Page Header -->
+    <h1 class="page-title">
+        <i class="{icon-class}"></i>
+        {Page Title}
+    </h1>
+
+    <!-- Alert Messages -->
+    <?php if ($message): ?>
+    <div class="alert alert-<?= $messageType ?> alert-dismissible fade show">
+        <?= htmlspecialchars($message) ?>
+        <button type="button" class="close" data-dismiss="alert">
+            <span>&times;</span>
+        </button>
+    </div>
+    <?php endif; ?>
+
+    <!-- Main Content -->
+    <div class="content-section">
+        <!-- Your HTML here -->
+        <?php foreach ($viewData['items'] as $item): ?>
+            <div class="item">
+                <?= htmlspecialchars($item['name']) ?>
+            </div>
+        <?php endforeach; ?>
+    </div>
+
+</div>
+</div>
+
+<!-- Page-specific JavaScript -->
+<script>
+// Keep JavaScript minimal - extract to separate file if > 100 lines
+</script>
+```
+
+**Rules:**
+- Start with PHP comment documenting required variables
+- Load CSS using `<link>` tag (for browser caching)
+- Use `<?= ?>` for output, `<?php ?>` for logic
+- Always use `htmlspecialchars()` for user data
+- Extract JavaScript to separate file if > 100 lines
+- Use partials for reusable sections (e.g., `views/partials/`)
+
+---
+
+### Component 4: CSS Stylesheet
+**Location:** `src/includes/styles/{module}_{action}.css` (e.g., `rca_create.css`)
+**Purpose:** Page-specific styling
+**Max Lines:** No strict limit, but consider splitting if > 1000 lines
+
+**Mandatory Structure:**
+```css
+/**
+ * {Module} {Action} Page Styles
+ * Page-specific styles for {description}
+ */
+
+/* ==========================================================================
+   1. Layout Sections
+   ========================================================================== */
+.main-content {
+    /* Styles here */
+}
+
+/* ==========================================================================
+   2. Component Styles
+   ========================================================================== */
+.wizard-container {
+    /* Styles here */
+}
+
+/* ==========================================================================
+   3. Form Elements
+   ========================================================================== */
+.form-group {
+    /* Styles here */
+}
+
+/* ==========================================================================
+   4. Responsive Design
+   ========================================================================== */
+@media (max-width: 768px) {
+    /* Mobile styles */
+}
+```
+
+**Rules:**
+- Organize by sections with clear comments
+- Use consistent naming (BEM or similar)
+- Avoid inline styles in HTML (extract to CSS)
+- Use CSS variables for theme colors
+- Include responsive breakpoints
+
+---
+
+## Non-User-Facing Files Framework
+
+### Mandatory 2-Component Structure
+
+Non-user-facing files (APIs, helpers, utilities) **MUST** be split into:
+
+```
+Component 1: Interface/Router (src/{type}/{name}.php)
+Component 2: Logic Class (src/includes/logic/{Name}Logic.php)
+```
+
+### Component 1: Interface File (API/Helper)
+**Location:** `src/api/{name}.php` OR `src/includes/{Name}.php`
+**Purpose:** Routing, input validation, response formatting
+**Max Lines:** 150 lines
+
+**Structure for API Endpoint:**
+```php
+<?php
+/**
+ * API Endpoint: {Name}
+ * {Description of what this API does}
+ */
+
+require_once '../config.php';
+require_once '../includes/database.php';
+require_once '../includes/kaizen_sso.php';
+require_once '../includes/logic/{Name}Logic.php';
+
+// Set JSON response header
+header('Content-Type: application/json');
+
+// Authenticate
+$sso = new KaizenSSO([...]);
+if (!$sso->isAuthenticated()) {
+    http_response_code(401);
+    echo json_encode(['error' => 'Unauthorized']);
+    exit;
+}
+
+// Get request data
+$input = json_decode(file_get_contents('php://input'), true);
+
+// Validate input
+if (empty($input['required_field'])) {
+    http_response_code(400);
+    echo json_encode(['error' => 'Missing required field']);
+    exit;
+}
+
+// Process via logic class
+$db = getDB();
+$logic = new {Name}Logic($db);
+$result = $logic->process($input);
+
+// Return response
+http_response_code($result['success'] ? 200 : 400);
+echo json_encode($result);
+```
+
+**Structure for Helper Class:**
+```php
+<?php
+/**
+ * {Name} - Helper Class
+ * {Description of what this helper does}
+ */
+
+require_once 'logic/{Name}Logic.php';
+
+class {Name} {
+    private $logic;
+
+    public function __construct() {
+        $db = getDB();
+        $this->logic = new {Name}Logic($db);
+    }
+
+    /**
+     * Public method that delegates to logic class
+     */
+    public function doSomething($param) {
+        return $this->logic->doSomething($param);
+    }
+}
+```
+
+### Component 2: Logic Class (same as user-facing)
+Same structure as user-facing logic classes.
+
+---
+
+## File Naming Conventions
+
+### Controllers
+- Pattern: `{module}/{action}.php`
+- Examples: `rca/create.php`, `issue_view.php`, `8d/list.php`
+
+### Logic Classes
+- Pattern: `includes/logic/{Module}{Action}Logic.php`
+- Examples: `RCACreateLogic.php`, `IssueViewLogic.php`, `EightDListLogic.php`
+
+### View Templates
+- Pattern: `includes/views/{module}_{action}.php`
+- Examples: `rca_create.php`, `issue_view.php`, `8d_list.php`
+
+### View Partials
+- Pattern: `includes/views/partials/{module}_{action}_{section}.php`
+- Examples: `issue_view_sidebar.php`, `rca_create_wizard_step1.php`
+
+### CSS Files
+- Pattern: `includes/styles/{module}_{action}.css`
+- Examples: `rca_create.css`, `issue_view.css`, `8d_list.css`
+
+### Module Name Mapping
+| Module Folder | Class Prefix | File Prefix |
+|--------------|--------------|-------------|
+| `rca/` | `RCA` | `rca_` |
+| `8d/` | `EightD` | `8d_` |
+| `capa/` | `CAPA` | `capa_` |
+| `containment/` | `Containment` | `containment_` |
+| `admin/` | `Admin` | `admin_` |
+| `src/` (root) | `Issue` or `Main` | `issue_` or `main_` |
+
+---
+
+## Implementation Checklist
+
+### For New Files
+When creating a new user-facing page:
+
+- [ ] Create controller file (`{module}/{action}.php`) - max 150 lines
+- [ ] Create logic class (`includes/logic/{Module}{Action}Logic.php`) - max 500 lines
+- [ ] Create view template (`includes/views/{module}_{action}.php`) - max 500 lines
+- [ ] Create CSS file (`includes/styles/{module}_{action}.css`)
+- [ ] Add PHP comment header to view documenting required variables
+- [ ] Add CSS link to view template
+- [ ] Verify paths follow `IMPORTANT_PATH_STRUCTURE.md`
+- [ ] Test authentication and permissions
+- [ ] Test all form submissions/actions
+- [ ] Test with empty data and edge cases
+
+### For Refactoring Existing Files
+When refactoring a monolithic file:
+
+- [ ] **Backup:** Create `{file}.backup_before_refactor_{YYYYMMDD}`
+- [ ] **Extract CSS:** Lines containing styles → `includes/styles/{name}.css`
+- [ ] **Extract Logic:** Business logic → `includes/logic/{Name}Logic.php`
+- [ ] **Extract View:** HTML/PHP → `includes/views/{name}.php`
+- [ ] **Add Header:** PHP comment with required variables to view
+- [ ] **Add CSS Link:** `<link>` tag to view template
+- [ ] **Rewrite Controller:** Original file becomes thin controller
+- [ ] **Test:** Verify all functionality works
+- [ ] **Document:** Create refactoring summary in `docs/`
+
+---
+
+## Agent Automation Rules
+
+### File Detection Rules
+An automated agent should identify files needing refactoring based on:
+
+1. **Line Count:**
+   - User-facing PHP files > 150 lines → likely needs refactoring
+   - Any PHP file > 500 lines → definitely needs refactoring
+
+2. **Content Detection:**
+   - File contains `<style>` tags → extract CSS
+   - File contains SQL queries → extract to logic class
+   - File contains HTML mixed with PHP logic → split controller/view
+
+3. **Structure Detection:**
+   - Missing `includes/logic/` class → needs logic extraction
+   - CSS inline in HTML → needs CSS extraction
+   - No view template → needs view extraction
+
+### Agent Workflow
+
+```
+1. SCAN PHASE
+   - Identify file type (user-facing vs non-user-facing)
+   - Count lines
+   - Detect embedded CSS, SQL, HTML
+   - Check if logic class exists
+
+2. ANALYSIS PHASE
+   - Determine components needed
+   - Calculate estimated line counts per component
+   - Identify required variables for view
+   - Map database queries
+
+3. EXTRACTION PHASE
+   - Create backup with timestamp
+   - Extract CSS (lines between <style> tags)
+   - Extract business logic (queries, calculations, validation)
+   - Extract HTML/view (presentation code)
+
+4. CREATION PHASE
+   - Generate logic class with proper structure
+   - Generate view template with PHP header
+   - Generate CSS file with organized sections
+   - Rewrite controller as thin orchestration layer
+
+5. VALIDATION PHASE
+   - Check syntax (php -l)
+   - Verify paths match IMPORTANT_PATH_STRUCTURE.md
+   - Verify all required variables documented
+   - Check line counts within limits
+
+6. DOCUMENTATION PHASE
+   - Create refactoring summary in docs/
+   - Update FILE_REFACTORING_PLAN.md
+   - Mark original file in git history
+```
+
+### Agent Prompts
+
+**For Refactoring User-Facing File:**
+```
+Refactor {file_path} following KaizenIMS PHP_FILE_STRUCTURE_FRAMEWORK.md:
+
+1. Create backup: {file_path}.backup_before_refactor_{YYYYMMDD}
+2. Extract CSS to: src/includes/styles/{module}_{action}.css
+3. Extract logic to: src/includes/logic/{Module}{Action}Logic.php
+4. Extract view to: src/includes/views/{module}_{action}.php
+5. Rewrite controller: {file_path} (max 150 lines)
+
+Follow mandatory structure from framework.
+Verify paths match IMPORTANT_PATH_STRUCTURE.md.
+Document required variables in view template header.
+```
+
+**For Creating New User-Facing File:**
+```
+Create new user-facing page for {module}/{action} following KaizenIMS PHP_FILE_STRUCTURE_FRAMEWORK.md:
+
+Generate 4 components:
+1. Controller: src/{module}/{action}.php (max 150 lines)
+2. Logic: src/includes/logic/{Module}{Action}Logic.php (max 500 lines)
+3. View: src/includes/views/{module}_{action}.php (max 500 lines)
+4. CSS: src/includes/styles/{module}_{action}.css
+
+Follow mandatory structure from framework.
+```
+
+### Quality Gates
+
+Before marking refactoring complete, agent must verify:
+
+- [ ] Controller file < 150 lines
+- [ ] Logic file < 500 lines
+- [ ] View file < 500 lines
+- [ ] No inline CSS in view (all in .css file)
+- [ ] No SQL queries in controller
+- [ ] No business logic in controller
+- [ ] View has PHP comment header with required variables
+- [ ] View has CSS link
+- [ ] All paths follow IMPORTANT_PATH_STRUCTURE.md
+- [ ] Backup file created
+- [ ] PHP syntax valid (`php -l`)
+
+---
+
+## Benefits Summary
+
+### For Developers
+✅ Files under 500 lines are easier to read and understand
+✅ Changes are localized (CSS change doesn't touch PHP)
+✅ Reduced merge conflicts (different devs work on different components)
+✅ Easier to find code (logic is always in `logic/` folder)
+
+### For AI Assistants
+✅ Full file context fits in AI token limits
+✅ Can edit files without truncation errors
+✅ Reduced risk of breaking existing code
+✅ Can understand file purpose quickly from structure
+
+### For Performance
+✅ CSS/JS can be cached by browsers (separate files)
+✅ Logic classes can be unit tested independently
+✅ Views can be rendered with different data easily
+
+### For Maintenance
+✅ Consistent structure across all files
+✅ Easy to onboard new developers
+✅ Automated refactoring possible
+✅ Technical debt minimized
+
+---
+
+## Adoption Strategy
+
+### Phase 1: Immediate (In Progress)
+- Refactor critical large files (> 800 lines)
+- Establish framework pattern
+- Document successes/issues
+
+### Phase 2: Gradual Adoption
+- Apply framework to all new files
+- Refactor files as they're modified
+- No need to refactor all files immediately
+
+### Phase 3: Full Compliance
+- All user-facing files follow framework
+- Automated checks in CI/CD
+- Framework becomes development standard
+
+---
+
+## Version History
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0 | 2025-11-03 | Initial framework based on rca/list and rca/create refactoring |
+
+---
+
+**Next Steps:**
+1. Review and approve this framework
+2. Add to CLAUDE.md development guidelines
+3. Create automated agent for refactoring
+4. Apply to remaining large files
+5. Integrate into development workflow
